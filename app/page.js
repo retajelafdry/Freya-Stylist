@@ -13,9 +13,9 @@ export default function HomePage() {
   const [outfits, setOutfits] = useState([]);
   const [message, setMessage] = useState("Checking session...");
 
-  const [itemTitle, setItemTitle] = useState("");
+  const [itemName, setItemName] = useState("");
   const [itemCategory, setItemCategory] = useState("Tops");
-  const [outfitTitle, setOutfitTitle] = useState("");
+  const [outfitName, setOutfitName] = useState("");
 
   async function loadWorkspace() {
     try {
@@ -88,19 +88,19 @@ export default function HomePage() {
 
   async function handleAddItem(e) {
     e.preventDefault();
-    if (!itemTitle.trim()) return;
+    if (!itemName.trim()) return;
 
     const res = await fetch("/api/wardrobe", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title: itemTitle.trim(),
+        name: itemName.trim(),
         category: itemCategory,
       }),
     });
 
     if (res.ok) {
-      setItemTitle("");
+      setItemName("");
       await loadWorkspace();
     } else {
       const data = await res.json();
@@ -110,18 +110,18 @@ export default function HomePage() {
 
   async function handleAddOutfit(e) {
     e.preventDefault();
-    if (!outfitTitle.trim()) return;
+    if (!outfitName.trim()) return;
 
     const res = await fetch("/api/outfits", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        title: outfitTitle.trim(),
+        name: outfitName.trim(),
       }),
     });
 
     if (res.ok) {
-      setOutfitTitle("");
+      setOutfitName("");
       await loadWorkspace();
     } else {
       const data = await res.json();
@@ -262,8 +262,8 @@ export default function HomePage() {
               <input
                 type="text"
                 placeholder="e.g. Cream linen blazer"
-                value={itemTitle}
-                onChange={(e) => setItemTitle(e.target.value)}
+                value={itemName}
+                onChange={(e) => setItemName(e.target.value)}
                 style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid #d6d3d1" }}
               />
               <select
@@ -294,7 +294,7 @@ export default function HomePage() {
             <ul style={{ paddingLeft: 18, display: "grid", gap: 6 }}>
               {items.map((item) => (
                 <li key={item.id}>
-                  {item.title} {item.category ? `— ${item.category}` : ""}
+                  {item.name || item.title} {item.category ? `— ${item.category}` : ""}
                 </li>
               ))}
             </ul>
@@ -315,8 +315,8 @@ export default function HomePage() {
               <input
                 type="text"
                 placeholder="e.g. Friday dinner look"
-                value={outfitTitle}
-                onChange={(e) => setOutfitTitle(e.target.value)}
+                value={outfitName}
+                onChange={(e) => setOutfitName(e.target.value)}
                 style={{ flex: 1, padding: 8, borderRadius: 8, border: "1px solid #d6d3d1" }}
               />
               <button
@@ -335,7 +335,7 @@ export default function HomePage() {
             </form>
             <ul style={{ paddingLeft: 18, display: "grid", gap: 6 }}>
               {outfits.map((outfit) => (
-                <li key={outfit.id}>{outfit.title}</li>
+                <li key={outfit.id}>{outfit.name || outfit.title}</li>
               ))}
             </ul>
           </section>
