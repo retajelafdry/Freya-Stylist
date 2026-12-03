@@ -59,6 +59,20 @@ function compressImage(file, maxWidth = 600, quality = 0.75) {
   });
 }
 
+function getTodayISO() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function formatDateLabel(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  const dt = new Date(y, m - 1, d);
+  return dt.toLocaleDateString(undefined, {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  });
+}
+
 export default function HomePage() {
   const [mode, setMode] = useState("login");
   const [username, setUsername] = useState("");
@@ -66,6 +80,7 @@ export default function HomePage() {
   const [password, setPassword] = useState("");
 
   const [authed, setAuthed] = useState(false);
+  const [userEmail, setUserEmail] = useState("");
   const [items, setItems] = useState([]);
   const [outfits, setOutfits] = useState([]);
   const [message, setMessage] = useState("Checking session...");
@@ -82,6 +97,35 @@ export default function HomePage() {
   const [selectedItemIds, setSelectedItemIds] = useState([]);
   const [outfitName, setOutfitName] = useState("");
 
+  const [calendarPlan, setCalendarPlan] = useState({});
+  const [planDate, setPlanDate] = useState(getTodayISO());
+  const [planOutfitId, setPlanOutfitId] = useState("");
+
+  const calendarStorageKey = `freya_calendar_${userEmail || "guest"}`;
+
+  useEffect(() => {
+    if (!authed) return;
+    try {
+      const saved = localStorage.getItem(calendarStorageKey);
+      if (saved) {
+        setCalendarPlan(JSON.parse(saved));
+      } else {
+        setCalendarPlan({});
+      }
+    } catch {
+      setCalendarPlan({});
+    }
+  }, [authed, calendarStorageKey]);
+
+  function saveCalendarPlan(nextPlan) {
+    setCalendarPlan(nextPlan);
+    try {
+      localStorage.setItem(calendarStorageKey, JSON.stringify(nextPlan));
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
   async function loadWorkspace() {
     try {
       const [wardrobeRes, outfitsRes] = await Promise.all([
@@ -97,10 +141,18 @@ export default function HomePage() {
 
       const wardrobeData = await wardrobeRes.json();
       const outfitsData = await outfitsRes.json();
+      const loadedOutfits = outfitsData.outfits || [];
 
       setAuthed(true);
       setItems(wardrobeData.items || []);
-      setOutfits(outfitsData.outfits || []);
+      setOutfits(loadedOutfits);
+      if (loadedOutfits.length > 0) {
+        setPlanOutfitId((prev) =>
+          loadedOutfits.some((o) => String(o.id) === String(prev))
+            ? prev
+            : String(loadedOutfits[0].id)
+        );
+      }
       setMessage("Connected to Freya.");
     } catch {
       setAuthed(false);
@@ -136,6 +188,7 @@ export default function HomePage() {
         return;
       }
 
+      setUserEmail(email.trim().toLowerCase());
       setPassword("");
       await loadWorkspace();
     } catch {
@@ -146,6 +199,7 @@ export default function HomePage() {
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setAuthed(false);
+    setUserEmail("");
     setItems([]);
     setOutfits([]);
     setSelectedItemIds([]);
@@ -281,7 +335,6 @@ export default function HomePage() {
       }
     }
 
-    // Fallback if items don't use standard category names
     if (picked.length < 2) {
       const remaining = cleanItems.filter((c) => !picked.some((p) => p.id === c.id));
       while (picked.length < Math.min(3, cleanItems.length) && remaining.length > 0) {
@@ -316,8 +369,12 @@ export default function HomePage() {
     });
 
     if (res.ok) {
+      const created = await res.json();
       setOutfitName("");
       setSelectedItemIds([]);
+      if (created.outfit?.id) {
+        setPlanOutfitId(String(created.outfit.id));
+      }
       setMessage("Outfit saved!");
       await loadWorkspace();
     } else {
@@ -329,9 +386,31 @@ export default function HomePage() {
   async function handleDeleteOutfit(id) {
     const res = await fetch(`/api/outfits?id=${id}`, { method: "DELETE" });
     if (res.ok) {
+      const nextPlan = Object.fromEntries(
+        Object.entries(calendarPlan).filter(([, assignedId]) => String(assignedId) !== String(id))
+      );
+      saveCalendarPlan(nextPlan);
       setMessage("Outfit deleted.");
       await loadWorkspace();
     }
+  }
+
+  function handleScheduleOutfit(e) {
+    e.preventDefault();
+    if (!planDate || !planOutfitId) {
+      setMessage("Pick a date and a saved outfit to schedule.");
+      return;
+    }
+    const nextPlan = { ...calendarPlan, [planDate]: planOutfitId };
+    saveCalendarPlan(nextPlan);
+    setMessage(`Scheduled outfit for ${formatDateLabel(planDate)}.`);
+  }
+
+  function handleUnscheduleDate(dateKey) {
+    const nextPlan = { ...calendarPlan };
+    delete nextPlan[dateKey];
+    saveCalendarPlan(nextPlan);
+    setMessage(`Cleared plan for ${formatDateLabel(dateKey)}.`);
   }
 
   const filteredItems = items.filter((item) => {
@@ -343,9 +422,10 @@ export default function HomePage() {
 
   const selectedItems = items.filter((item) => selectedItemIds.includes(item.id));
   const laundryCount = items.filter((i) => i.laundry_status === "laundry").length;
+  const scheduledDates = Object.keys(calendarPlan).sort();
 
   return (
-    <main style={{ maxWidth: 1080, margin: "40px auto", padding: "0 20px" }}>
+    <main style={{ maxWidth: 1120, margin: "40px auto", padding: "0 20px" }}>
       <header
         style={{
           display: "flex",
@@ -461,7 +541,7 @@ export default function HomePage() {
           </form>
         </section>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1.45fr 1fr", gap: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24 }}>
           <section
             style={{
               background: "#fff",
@@ -788,109 +868,280 @@ export default function HomePage() {
             </div>
           </section>
 
-          <section
-            style={{
-              background: "#fff",
-              padding: 20,
-              borderRadius: 12,
-              border: "1px solid #e7e5e4",
-            }}
-          >
-            <div
+          <div style={{ display: "grid", gap: 20, alignContent: "start" }}>
+            <section
               style={{
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: 8,
-                marginBottom: 12,
+                background: "#fff",
+                padding: 20,
+                borderRadius: 12,
+                border: "1px solid #e7e5e4",
               }}
-            >
-              <h2 style={{ fontSize: 18 }}>
-                Outfit Builder & Saved ({outfits.length})
-              </h2>
-              <button
-                type="button"
-                onClick={handleStyleMe}
-                style={{
-                  padding: "6px 12px",
-                  borderRadius: 8,
-                  border: "1px solid #1c1917",
-                  background: "#f5f5f4",
-                  color: "#1c1917",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer",
-                }}
-              >
-                ✦ Style Me
-              </button>
-            </div>
-
-            <form
-              onSubmit={handleAddOutfit}
-              style={{ display: "grid", gap: 10, marginBottom: 18 }}
             >
               <div
                 style={{
-                  minHeight: 68,
-                  padding: 10,
-                  borderRadius: 8,
-                  border: "1px dashed #d6d3d1",
-                  background: "#fafaf9",
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 8,
+                  marginBottom: 12,
                 }}
               >
-                {selectedItems.length === 0 ? (
-                  <p style={{ fontSize: 13, color: "#78716c" }}>
-                    Click <strong>Style Me</strong> or select clean clothing cards on the left.
-                  </p>
-                ) : (
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    {selectedItems.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 6,
-                          padding: "4px 8px",
-                          borderRadius: 6,
-                          background: "#fff",
-                          border: "1px solid #e7e5e4",
-                          fontSize: 12,
-                        }}
-                      >
-                        {item.image_url && (
-                          <img
-                            src={item.image_url}
-                            alt={item.name}
-                            style={{
-                              width: 24,
-                              height: 24,
-                              objectFit: "cover",
-                              borderRadius: 4,
-                            }}
-                          />
-                        )}
-                        <span>{item.name}</span>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                <h2 style={{ fontSize: 18 }}>
+                  Outfit Builder & Saved ({outfits.length})
+                </h2>
+                <button
+                  type="button"
+                  onClick={handleStyleMe}
+                  style={{
+                    padding: "6px 12px",
+                    borderRadius: 8,
+                    border: "1px solid #1c1917",
+                    background: "#f5f5f4",
+                    color: "#1c1917",
+                    fontSize: 12,
+                    fontWeight: 600,
+                    cursor: "pointer",
+                  }}
+                >
+                  ✦ Style Me
+                </button>
               </div>
 
-              <div style={{ display: "flex", gap: 8 }}>
-                <input
-                  type="text"
-                  placeholder="Outfit name (e.g. Friday dinner)"
-                  value={outfitName}
-                  onChange={(e) => setOutfitName(e.target.value)}
+              <form
+                onSubmit={handleAddOutfit}
+                style={{ display: "grid", gap: 10, marginBottom: 18 }}
+              >
+                <div
                   style={{
-                    flex: 1,
+                    minHeight: 68,
+                    padding: 10,
+                    borderRadius: 8,
+                    border: "1px dashed #d6d3d1",
+                    background: "#fafaf9",
+                  }}
+                >
+                  {selectedItems.length === 0 ? (
+                    <p style={{ fontSize: 13, color: "#78716c" }}>
+                      Click <strong>Style Me</strong> or select clean clothing cards on the left.
+                    </p>
+                  ) : (
+                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                      {selectedItems.map((item) => (
+                        <div
+                          key={item.id}
+                          style={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 6,
+                            padding: "4px 8px",
+                            borderRadius: 6,
+                            background: "#fff",
+                            border: "1px solid #e7e5e4",
+                            fontSize: 12,
+                          }}
+                        >
+                          {item.image_url && (
+                            <img
+                              src={item.image_url}
+                              alt={item.name}
+                              style={{
+                                width: 24,
+                                height: 24,
+                                objectFit: "cover",
+                                borderRadius: 4,
+                              }}
+                            />
+                          )}
+                          <span>{item.name}</span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    type="text"
+                    placeholder="Outfit name (e.g. Friday dinner)"
+                    value={outfitName}
+                    onChange={(e) => setOutfitName(e.target.value)}
+                    style={{
+                      flex: 1,
+                      padding: 8,
+                      borderRadius: 8,
+                      border: "1px solid #d6d3d1",
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    style={{
+                      padding: "8px 14px",
+                      borderRadius: 8,
+                      border: "none",
+                      background: "#1c1917",
+                      color: "#fff",
+                      cursor: "pointer",
+                    }}
+                  >
+                    Save Outfit
+                  </button>
+                </div>
+              </form>
+
+              <div style={{ display: "grid", gap: 12 }}>
+                {outfits.map((outfit) => {
+                  const outfitItems = items.filter((item) =>
+                    (outfit.item_ids || []).includes(item.id)
+                  );
+                  const hasLaundryItem = outfitItems.some(
+                    (item) => item.laundry_status === "laundry"
+                  );
+
+                  return (
+                    <div
+                      key={outfit.id}
+                      style={{
+                        padding: 12,
+                        borderRadius: 10,
+                        border: "1px solid #e7e5e4",
+                        background: "#fafaf9",
+                      }}
+                    >
+                      <div
+                        style={{
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          marginBottom: outfitItems.length ? 8 : 0,
+                        }}
+                      >
+                        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                          <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
+                          {hasLaundryItem && (
+                            <span
+                              style={{
+                                fontSize: 11,
+                                padding: "2px 6px",
+                                borderRadius: 999,
+                                background: "#fef3c7",
+                                color: "#92400e",
+                              }}
+                            >
+                              Needs laundry
+                            </span>
+                          )}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteOutfit(outfit.id)}
+                          style={{
+                            border: "none",
+                            background: "transparent",
+                            color: "#78716c",
+                            cursor: "pointer",
+                            fontSize: 12,
+                          }}
+                        >
+                          Delete
+                        </button>
+                      </div>
+
+                      {outfitItems.length > 0 && (
+                        <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                          {outfitItems.map((item) => (
+                            <div
+                              key={item.id}
+                              style={{ width: 56, textAlign: "center" }}
+                            >
+                              {item.image_url ? (
+                                <img
+                                  src={item.image_url}
+                                  alt={item.name}
+                                  style={{
+                                    width: 56,
+                                    height: 56,
+                                    objectFit: "cover",
+                                    borderRadius: 6,
+                                    border: "1px solid #e7e5e4",
+                                    opacity: item.laundry_status === "laundry" ? 0.5 : 1,
+                                  }}
+                                />
+                              ) : (
+                                <div
+                                  style={{
+                                    width: 56,
+                                    height: 56,
+                                    borderRadius: 6,
+                                    background: "#e7e5e4",
+                                    display: "flex",
+                                    alignItems: "center",
+                                    justifyContent: "center",
+                                    fontSize: 10,
+                                    color: "#57534e",
+                                    padding: 4,
+                                  }}
+                                >
+                                  {item.name}
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* Outfit Calendar Planner */}
+            <section
+              style={{
+                background: "#fff",
+                padding: 20,
+                borderRadius: 12,
+                border: "1px solid #e7e5e4",
+              }}
+            >
+              <h2 style={{ fontSize: 18, marginBottom: 12 }}>
+                Outfit Calendar ({scheduledDates.length})
+              </h2>
+
+              <form
+                onSubmit={handleScheduleOutfit}
+                style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}
+              >
+                <input
+                  type="date"
+                  value={planDate}
+                  onChange={(e) => setPlanDate(e.target.value)}
+                  style={{
                     padding: 8,
                     borderRadius: 8,
                     border: "1px solid #d6d3d1",
                   }}
                 />
+                <select
+                  value={planOutfitId}
+                  onChange={(e) => setPlanOutfitId(e.target.value)}
+                  style={{
+                    flex: 1,
+                    minWidth: 140,
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                >
+                  {outfits.length === 0 ? (
+                    <option value="">Save an outfit first</option>
+                  ) : (
+                    outfits.map((outfit) => (
+                      <option key={outfit.id} value={outfit.id}>
+                        {outfit.name}
+                      </option>
+                    ))
+                  )}
+                </select>
                 <button
                   type="submit"
                   style={{
@@ -902,116 +1153,60 @@ export default function HomePage() {
                     cursor: "pointer",
                   }}
                 >
-                  Save Outfit
+                  Plan Date
                 </button>
-              </div>
-            </form>
+              </form>
 
-            <div style={{ display: "grid", gap: 12 }}>
-              {outfits.map((outfit) => {
-                const outfitItems = items.filter((item) =>
-                  (outfit.item_ids || []).includes(item.id)
-                );
-                const hasLaundryItem = outfitItems.some(
-                  (item) => item.laundry_status === "laundry"
-                );
-
-                return (
-                  <div
-                    key={outfit.id}
-                    style={{
-                      padding: 12,
-                      borderRadius: 10,
-                      border: "1px solid #e7e5e4",
-                      background: "#fafaf9",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: outfitItems.length ? 8 : 0,
-                      }}
-                    >
-                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                        <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
-                        {hasLaundryItem && (
-                          <span
-                            style={{
-                              fontSize: 11,
-                              padding: "2px 6px",
-                              borderRadius: 999,
-                              background: "#fef3c7",
-                              color: "#92400e",
-                            }}
-                          >
-                            Needs laundry
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteOutfit(outfit.id)}
+              {scheduledDates.length === 0 ? (
+                <p style={{ fontSize: 13, color: "#78716c" }}>
+                  No upcoming outfits scheduled yet. Pick a date and outfit above.
+                </p>
+              ) : (
+                <div style={{ display: "grid", gap: 8 }}>
+                  {scheduledDates.map((dateKey) => {
+                    const assignedOutfit = outfits.find(
+                      (o) => String(o.id) === String(calendarPlan[dateKey])
+                    );
+                    return (
+                      <div
+                        key={dateKey}
                         style={{
-                          border: "none",
-                          background: "transparent",
-                          color: "#78716c",
-                          cursor: "pointer",
-                          fontSize: 12,
+                          display: "flex",
+                          justifyContent: "space-between",
+                          alignItems: "center",
+                          padding: "8px 12px",
+                          borderRadius: 8,
+                          border: "1px solid #e7e5e4",
+                          background: "#fafaf9",
+                          fontSize: 13,
                         }}
                       >
-                        Delete
-                      </button>
-                    </div>
-
-                    {outfitItems.length > 0 && (
-                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                        {outfitItems.map((item) => (
-                          <div
-                            key={item.id}
-                            style={{ width: 56, textAlign: "center" }}
-                          >
-                            {item.image_url ? (
-                              <img
-                                src={item.image_url}
-                                alt={item.name}
-                                style={{
-                                  width: 56,
-                                  height: 56,
-                                  objectFit: "cover",
-                                  borderRadius: 6,
-                                  border: "1px solid #e7e5e4",
-                                  opacity: item.laundry_status === "laundry" ? 0.5 : 1,
-                                }}
-                              />
-                            ) : (
-                              <div
-                                style={{
-                                  width: 56,
-                                  height: 56,
-                                  borderRadius: 6,
-                                  background: "#e7e5e4",
-                                  display: "flex",
-                                  alignItems: "center",
-                                  justifyContent: "center",
-                                  fontSize: 10,
-                                  color: "#57534e",
-                                  padding: 4,
-                                }}
-                              >
-                                {item.name}
-                              </div>
-                            )}
-                          </div>
-                        ))}
+                        <div>
+                          <strong>{formatDateLabel(dateKey)}</strong>
+                          <span style={{ color: "#57534e", marginLeft: 8 }}>
+                            {assignedOutfit ? assignedOutfit.name : "Saved outfit"}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleUnscheduleDate(dateKey)}
+                          style={{
+                            border: "none",
+                            background: "transparent",
+                            color: "#78716c",
+                            cursor: "pointer",
+                            fontSize: 12,
+                          }}
+                        >
+                          Clear
+                        </button>
                       </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+                    );
+                  })}
+                </div>
+              )}
+            </section>
+          </div>
         </div>
       )}
     </main>
