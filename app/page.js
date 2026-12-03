@@ -2,6 +2,41 @@
 
 import { useEffect, useState } from "react";
 
+const NEUTRAL_COLORS = [
+  "black",
+  "white",
+  "cream",
+  "beige",
+  "tan",
+  "camel",
+  "khaki",
+  "grey",
+  "gray",
+  "charcoal",
+  "navy",
+  "brown",
+  "denim",
+];
+
+function isNeutral(color) {
+  if (!color) return false;
+  const lower = color.toLowerCase();
+  return NEUTRAL_COLORS.some((n) => lower.includes(n));
+}
+
+function colorsMatch(c1, c2) {
+  if (!c1 || !c2) return true;
+  const a = c1.toLowerCase().trim();
+  const b = c2.toLowerCase().trim();
+  if (a === b) return true;
+  if (isNeutral(a) || isNeutral(b)) return true;
+  return false;
+}
+
+function pickRandom(list) {
+  return list[Math.floor(Math.random() * list.length)];
+}
+
 function compressImage(file, maxWidth = 600, quality = 0.75) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -201,6 +236,67 @@ export default function HomePage() {
         ? prev.filter((itemId) => itemId !== item.id)
         : [...prev, item.id]
     );
+  }
+
+  function handleStyleMe() {
+    const cleanItems = items.filter((i) => (i.laundry_status || "clean") === "clean");
+    if (cleanItems.length < 2) {
+      setMessage("Add at least 2 clean items to generate an outfit.");
+      return;
+    }
+
+    const byCategory = (cat) =>
+      cleanItems.filter((i) => (i.category || "").toLowerCase() === cat.toLowerCase());
+
+    const tops = byCategory("Tops");
+    const bottoms = byCategory("Bottoms");
+    const outerwear = byCategory("Outerwear");
+    const shoes = byCategory("Shoes");
+    const accessories = byCategory("Accessories");
+
+    const picked = [];
+    const anchor =
+      tops.length > 0
+        ? pickRandom(tops)
+        : bottoms.length > 0
+        ? pickRandom(bottoms)
+        : pickRandom(cleanItems);
+    picked.push(anchor);
+
+    const candidatePools = [
+      ...(tops.length > 0 && anchor.category !== "Tops" ? [tops] : []),
+      ...(bottoms.length > 0 && anchor.category !== "Bottoms" ? [bottoms] : []),
+      ...(shoes.length > 0 ? [shoes] : []),
+      ...(outerwear.length > 0 && Math.random() > 0.35 ? [outerwear] : []),
+      ...(accessories.length > 0 && Math.random() > 0.45 ? [accessories] : []),
+    ];
+
+    for (const pool of candidatePools) {
+      const harmonious = pool.filter((candidate) =>
+        picked.every((existing) => colorsMatch(existing.color, candidate.color))
+      );
+      const chosen = pickRandom(harmonious.length > 0 ? harmonious : pool);
+      if (!picked.some((p) => p.id === chosen.id)) {
+        picked.push(chosen);
+      }
+    }
+
+    // Fallback if items don't use standard category names
+    if (picked.length < 2) {
+      const remaining = cleanItems.filter((c) => !picked.some((p) => p.id === c.id));
+      while (picked.length < Math.min(3, cleanItems.length) && remaining.length > 0) {
+        const next = pickRandom(remaining);
+        picked.push(next);
+        remaining.splice(remaining.indexOf(next), 1);
+      }
+    }
+
+    setSelectedItemIds(picked.map((p) => p.id));
+    if (!outfitName.trim()) {
+      const leadColor = anchor.color ? `${anchor.color} ` : "";
+      setOutfitName(`${leadColor}${anchor.name} Look`.trim());
+    }
+    setMessage(`Styled a ${picked.length}-piece look from your clean wardrobe!`);
   }
 
   async function handleAddOutfit(e) {
@@ -700,9 +796,35 @@ export default function HomePage() {
               border: "1px solid #e7e5e4",
             }}
           >
-            <h2 style={{ fontSize: 18, marginBottom: 12 }}>
-              Outfit Builder & Saved ({outfits.length})
-            </h2>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
+              <h2 style={{ fontSize: 18 }}>
+                Outfit Builder & Saved ({outfits.length})
+              </h2>
+              <button
+                type="button"
+                onClick={handleStyleMe}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #1c1917",
+                  background: "#f5f5f4",
+                  color: "#1c1917",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                ✦ Style Me
+              </button>
+            </div>
 
             <form
               onSubmit={handleAddOutfit}
@@ -719,7 +841,7 @@ export default function HomePage() {
               >
                 {selectedItems.length === 0 ? (
                   <p style={{ fontSize: 13, color: "#78716c" }}>
-                    Click clean clothing cards on the left to assemble an outfit.
+                    Click <strong>Style Me</strong> or select clean clothing cards on the left.
                   </p>
                 ) : (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
