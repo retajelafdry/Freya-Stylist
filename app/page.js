@@ -1424,3 +1424,120 @@ export default function HomePage() {
               <button type="submit" style={goldBtnStyle}>
                 Share Look
               </button>
+            </form>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+                gap: 14,
+              }}
+            >
+              {feedPosts.map((post) => (
+                <article
+                  key={post.id}
+                  style={{
+                    border: `1px solid ${THEME.goldBorder}`,
+                    borderRadius: 12,
+                    padding: 14,
+                    background: THEME.surfaceSoft,
+                    display: "grid",
+                    gap: 10,
+                    alignContent: "space-between",
+                  }}
+                >
+                  <div>
+                    <div
+                      style={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        marginBottom: 6,
+                      }}
+                    >
+                      <span style={{ fontSize: 12, color: THEME.muted }}>
+                        @{post.author}
+                      </span>
+                      <strong style={{ fontSize: 14, color: THEME.burgundy }}>
+                        {post.outfitName}
+                      </strong>
+                    </div>
+
+                    {post.photos && post.photos.length > 0 && (
+                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                        {post.photos.map((photo, idx) => (
+                          <img
+                            key={idx}
+                            src={photo}
+                            alt={post.outfitName}
+                            style={{
+                              width: 58,
+                              height: 58,
+                              objectFit: "cover",
+                              borderRadius: 8,
+                              border: `1px solid ${THEME.goldBorder}`,
+                            }}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    <p style={{ fontSize: 13, color: THEME.ink, margin: 0 }}>{post.caption}</p>
+                  </div>
+
+                  <div
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      paddingTop: 8,
+                      borderTop: `1px solid ${THEME.goldBorder}`,
+                    }}
+                  >
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                      {(post.tags || []).map((tag) => (
+                        <span
+                          key={tag}
+                          style={{
+                            fontSize: 11,
+                            padding: "2px 8px",
+                            borderRadius: 999,
+                            background: THEME.goldSoft,
+                            border: `1px solid ${THEME.goldBorder}`,
+                            color: THEME.goldText,
+                            fontWeight: 600,
+                          }}
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => handleToggleLike(post.id)}
+                      style={{
+                        padding: "4px 10px",
+                        borderRadius: 999,
+                        border: `1px solid ${THEME.goldBorder}`,
+                        background: post.liked
+                          ? `linear-gradient(135deg, ${THEME.goldBright} 0%, ${THEME.gold} 100%)`
+                          : THEME.surface,
+                        color: post.liked ? THEME.burgundyDeep : THEME.burgundy,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      ♥ {post.likes}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </section>
+        )}
+      </main>
+    </div>
+  );
+}
