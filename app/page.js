@@ -104,6 +104,7 @@ export default function HomePage() {
 
   const [authed, setAuthed] = useState(false);
   const [userEmail, setUserEmail] = useState("");
+  const [activeTab, setActiveTab] = useState("wardrobe");
   const [items, setItems] = useState([]);
   const [outfits, setOutfits] = useState([]);
   const [message, setMessage] = useState("Checking session...");
@@ -256,6 +257,7 @@ export default function HomePage() {
     setItems([]);
     setOutfits([]);
     setSelectedItemIds([]);
+    setActiveTab("wardrobe");
     setMessage("Signed out.");
   }
 
@@ -521,6 +523,12 @@ export default function HomePage() {
   const laundryCount = items.filter((i) => i.laundry_status === "laundry").length;
   const scheduledDates = Object.keys(calendarPlan).sort();
 
+  const TABS = [
+    { id: "wardrobe", label: `Wardrobe & Stylist (${items.length})` },
+    { id: "calendar", label: `Calendar (${scheduledDates.length})` },
+    { id: "lookbook", label: `Lookbook (${feedPosts.length})` },
+  ];
+
   return (
     <main style={{ maxWidth: 1140, margin: "40px auto", padding: "0 20px" }}>
       <header
@@ -528,7 +536,9 @@ export default function HomePage() {
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
-          marginBottom: 24,
+          flexWrap: "wrap",
+          gap: 12,
+          marginBottom: 20,
         }}
       >
         <div>
@@ -537,18 +547,43 @@ export default function HomePage() {
         </div>
 
         {authed && (
-          <button
-            onClick={handleLogout}
-            style={{
-              padding: "8px 14px",
-              borderRadius: 8,
-              border: "1px solid #d6d3d1",
-              background: "#fff",
-              cursor: "pointer",
-            }}
-          >
-            Log out
-          </button>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <nav style={{ display: "flex", gap: 6 }}>
+              {TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: 8,
+                    border: "1px solid #1c1917",
+                    background: activeTab === tab.id ? "#1c1917" : "#fff",
+                    color: activeTab === tab.id ? "#fff" : "#1c1917",
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: "pointer",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </nav>
+
+            <button
+              onClick={handleLogout}
+              style={{
+                padding: "8px 14px",
+                borderRadius: 8,
+                border: "1px solid #d6d3d1",
+                background: "#fff",
+                fontSize: 13,
+                cursor: "pointer",
+              }}
+            >
+              Log out
+            </button>
+          </div>
         )}
       </header>
 
@@ -637,675 +672,8 @@ export default function HomePage() {
             </button>
           </form>
         </section>
-      ) : (
-        <div style={{ display: "grid", gap: 24 }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24 }}>
-            <section
-              style={{
-                background: "#fff",
-                padding: 20,
-                borderRadius: 12,
-                border: "1px solid #e7e5e4",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: 12,
-                }}
-              >
-                <h2 style={{ fontSize: 18 }}>
-                  Wardrobe ({items.length}) · {laundryCount} in laundry
-                </h2>
-                <span style={{ fontSize: 12, color: "#78716c" }}>
-                  Click clean items to style
-                </span>
-              </div>
-
-              <form
-                onSubmit={handleAddItem}
-                style={{ display: "grid", gap: 10, marginBottom: 16 }}
-              >
-                <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    type="text"
-                    placeholder="Item name (e.g. Linen blazer)"
-                    value={itemName}
-                    onChange={(e) => setItemName(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  />
-                  <select
-                    value={itemCategory}
-                    onChange={(e) => setItemCategory(e.target.value)}
-                    style={{
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  >
-                    <option value="Tops">Tops</option>
-                    <option value="Bottoms">Bottoms</option>
-                    <option value="Outerwear">Outerwear</option>
-                    <option value="Shoes">Shoes</option>
-                    <option value="Accessories">Accessories</option>
-                  </select>
-                </div>
-
-                <div style={{ display: "flex", gap: 8 }}>
-                  <input
-                    type="text"
-                    placeholder="Color (e.g. Cream)"
-                    value={itemColor}
-                    onChange={(e) => setItemColor(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  />
-                  <input
-                    type="text"
-                    placeholder="Brand (e.g. Zara)"
-                    value={itemBrand}
-                    onChange={(e) => setItemBrand(e.target.value)}
-                    style={{
-                      flex: 1,
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  />
-                </div>
-
-                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                  <label
-                    style={{
-                      padding: "8px 12px",
-                      borderRadius: 8,
-                      border: "1px dashed #a8a29e",
-                      cursor: "pointer",
-                      fontSize: 14,
-                      color: "#44403c",
-                    }}
-                  >
-                    {itemImage ? "Change Photo" : "+ Upload Photo"}
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={handlePhotoSelect}
-                      style={{ display: "none" }}
-                    />
-                  </label>
-
-                  {itemImage && (
-                    <img
-                      src={itemImage}
-                      alt="Preview"
-                      style={{
-                        width: 44,
-                        height: 44,
-                        objectFit: "cover",
-                        borderRadius: 6,
-                        border: "1px solid #e7e5e4",
-                      }}
-                    />
-                  )}
-
-                  <button
-                    type="submit"
-                    style={{
-                      marginLeft: "auto",
-                      padding: "8px 16px",
-                      borderRadius: 8,
-                      border: "none",
-                      background: "#1c1917",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Add Item
-                  </button>
-                </div>
-              </form>
-
-              <div
-                style={{
-                  display: "flex",
-                  flexWrap: "wrap",
-                  gap: 6,
-                  marginBottom: 14,
-                  paddingBottom: 12,
-                  borderBottom: "1px solid #e7e5e4",
-                }}
-              >
-                {[
-                  { key: "all", label: "All" },
-                  { key: "clean", label: "Clean" },
-                  { key: "laundry", label: "In Laundry" },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setStatusFilter(tab.key)}
-                    style={{
-                      padding: "4px 10px",
-                      borderRadius: 999,
-                      border: "1px solid #d6d3d1",
-                      background: statusFilter === tab.key ? "#1c1917" : "#fff",
-                      color: statusFilter === tab.key ? "#fff" : "#44403c",
-                      fontSize: 12,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-
-                <select
-                  value={categoryFilter}
-                  onChange={(e) => setCategoryFilter(e.target.value)}
-                  style={{
-                    marginLeft: "auto",
-                    padding: "4px 8px",
-                    borderRadius: 8,
-                    border: "1px solid #d6d3d1",
-                    fontSize: 12,
-                  }}
-                >
-                  <option value="All">All Categories</option>
-                  <option value="Tops">Tops</option>
-                  <option value="Bottoms">Bottoms</option>
-                  <option value="Outerwear">Outerwear</option>
-                  <option value="Shoes">Shoes</option>
-                  <option value="Accessories">Accessories</option>
-                </select>
-              </div>
-
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))",
-                  gap: 12,
-                }}
-              >
-                {filteredItems.map((item) => {
-                  const isSelected = selectedItemIds.includes(item.id);
-                  const inLaundry = item.laundry_status === "laundry";
-
-                  return (
-                    <div
-                      key={item.id}
-                      onClick={() => toggleSelectItem(item)}
-                      style={{
-                        position: "relative",
-                        border: isSelected
-                          ? "2px solid #1c1917"
-                          : "1px solid #e7e5e4",
-                        borderRadius: 10,
-                        overflow: "hidden",
-                        background: isSelected ? "#f5f5f4" : "#fafaf9",
-                        opacity: inLaundry ? 0.68 : 1,
-                        cursor: "pointer",
-                      }}
-                    >
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          handleDeleteItem(item.id);
-                        }}
-                        title="Delete item"
-                        style={{
-                          position: "absolute",
-                          top: 6,
-                          right: 6,
-                          width: 24,
-                          height: 24,
-                          borderRadius: "50%",
-                          border: "none",
-                          background: "rgba(28, 25, 23, 0.75)",
-                          color: "#fff",
-                          cursor: "pointer",
-                          fontSize: 12,
-                        }}
-                      >
-                        ×
-                      </button>
-
-                      {isSelected && (
-                        <span
-                          style={{
-                            position: "absolute",
-                            top: 6,
-                            left: 6,
-                            padding: "2px 8px",
-                            borderRadius: 999,
-                            background: "#1c1917",
-                            color: "#fff",
-                            fontSize: 11,
-                          }}
-                        >
-                          Selected
-                        </span>
-                      )}
-
-                      {item.image_url ? (
-                        <img
-                          src={item.image_url}
-                          alt={item.name}
-                          style={{
-                            width: "100%",
-                            height: 150,
-                            objectFit: "cover",
-                            display: "block",
-                          }}
-                        />
-                      ) : (
-                        <div
-                          style={{
-                            width: "100%",
-                            height: 150,
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: "#a8a29e",
-                            fontSize: 12,
-                          }}
-                        >
-                          No photo
-                        </div>
-                      )}
-
-                      <div style={{ padding: 10 }}>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>
-                          {item.name}
-                        </div>
-                        <div style={{ fontSize: 12, color: "#78716c", marginTop: 2 }}>
-                          {[item.category, item.color].filter(Boolean).join(" · ")}
-                        </div>
-                        {item.brand && (
-                          <div style={{ fontSize: 12, color: "#57534e", marginTop: 2 }}>
-                            {item.brand}
-                          </div>
-                        )}
-
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            handleToggleLaundry(item);
-                          }}
-                          style={{
-                            marginTop: 8,
-                            width: "100%",
-                            padding: "4px 8px",
-                            borderRadius: 6,
-                            border: "1px solid #d6d3d1",
-                            background: inLaundry ? "#fef3c7" : "#ecfdf5",
-                            color: inLaundry ? "#92400e" : "#065f46",
-                            fontSize: 11,
-                            fontWeight: 600,
-                            cursor: "pointer",
-                          }}
-                        >
-                          {inLaundry ? "In Laundry · Mark Clean" : "Clean · Send to Laundry"}
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </section>
-
-            <div style={{ display: "grid", gap: 20, alignContent: "start" }}>
-              <section
-                style={{
-                  background: "#fff",
-                  padding: 20,
-                  borderRadius: 12,
-                  border: "1px solid #e7e5e4",
-                }}
-              >
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 8,
-                    marginBottom: 12,
-                  }}
-                >
-                  <h2 style={{ fontSize: 18 }}>
-                    Outfit Builder & Saved ({outfits.length})
-                  </h2>
-                  <button
-                    type="button"
-                    onClick={handleStyleMe}
-                    style={{
-                      padding: "6px 12px",
-                      borderRadius: 8,
-                      border: "1px solid #1c1917",
-                      background: "#f5f5f4",
-                      color: "#1c1917",
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    ✦ Style Me
-                  </button>
-                </div>
-
-                <form
-                  onSubmit={handleAddOutfit}
-                  style={{ display: "grid", gap: 10, marginBottom: 18 }}
-                >
-                  <div
-                    style={{
-                      minHeight: 68,
-                      padding: 10,
-                      borderRadius: 8,
-                      border: "1px dashed #d6d3d1",
-                      background: "#fafaf9",
-                    }}
-                  >
-                    {selectedItems.length === 0 ? (
-                      <p style={{ fontSize: 13, color: "#78716c" }}>
-                        Click <strong>Style Me</strong> or select clean clothing cards on the left.
-                      </p>
-                    ) : (
-                      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                        {selectedItems.map((item) => (
-                          <div
-                            key={item.id}
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: 6,
-                              padding: "4px 8px",
-                              borderRadius: 6,
-                              background: "#fff",
-                              border: "1px solid #e7e5e4",
-                              fontSize: 12,
-                            }}
-                          >
-                            {item.image_url && (
-                              <img
-                                src={item.image_url}
-                                alt={item.name}
-                                style={{
-                                  width: 24,
-                                  height: 24,
-                                  objectFit: "cover",
-                                  borderRadius: 4,
-                                }}
-                              />
-                            )}
-                            <span>{item.name}</span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  <div style={{ display: "flex", gap: 8 }}>
-                    <input
-                      type="text"
-                      placeholder="Outfit name (e.g. Friday dinner)"
-                      value={outfitName}
-                      onChange={(e) => setOutfitName(e.target.value)}
-                      style={{
-                        flex: 1,
-                        padding: 8,
-                        borderRadius: 8,
-                        border: "1px solid #d6d3d1",
-                      }}
-                    />
-                    <button
-                      type="submit"
-                      style={{
-                        padding: "8px 14px",
-                        borderRadius: 8,
-                        border: "none",
-                        background: "#1c1917",
-                        color: "#fff",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Save Outfit
-                    </button>
-                  </div>
-                </form>
-
-                <div style={{ display: "grid", gap: 12 }}>
-                  {outfits.map((outfit) => {
-                    const outfitItems = items.filter((item) =>
-                      (outfit.item_ids || []).includes(item.id)
-                    );
-                    const hasLaundryItem = outfitItems.some(
-                      (item) => item.laundry_status === "laundry"
-                    );
-
-                    return (
-                      <div
-                        key={outfit.id}
-                        style={{
-                          padding: 12,
-                          borderRadius: 10,
-                          border: "1px solid #e7e5e4",
-                          background: "#fafaf9",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            marginBottom: outfitItems.length ? 8 : 0,
-                          }}
-                        >
-                          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                            <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
-                            {hasLaundryItem && (
-                              <span
-                                style={{
-                                  fontSize: 11,
-                                  padding: "2px 6px",
-                                  borderRadius: 999,
-                                  background: "#fef3c7",
-                                  color: "#92400e",
-                                }}
-                              >
-                                Needs laundry
-                              </span>
-                            )}
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleDeleteOutfit(outfit.id)}
-                            style={{
-                              border: "none",
-                              background: "transparent",
-                              color: "#78716c",
-                              cursor: "pointer",
-                              fontSize: 12,
-                            }}
-                          >
-                            Delete
-                          </button>
-                        </div>
-
-                        {outfitItems.length > 0 && (
-                          <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
-                            {outfitItems.map((item) => (
-                              <div
-                                key={item.id}
-                                style={{ width: 56, textAlign: "center" }}
-                              >
-                                {item.image_url ? (
-                                  <img
-                                    src={item.image_url}
-                                    alt={item.name}
-                                    style={{
-                                      width: 56,
-                                      height: 56,
-                                      objectFit: "cover",
-                                      borderRadius: 6,
-                                      border: "1px solid #e7e5e4",
-                                      opacity: item.laundry_status === "laundry" ? 0.5 : 1,
-                                    }}
-                                  />
-                                ) : (
-                                  <div
-                                    style={{
-                                      width: 56,
-                                      height: 56,
-                                      borderRadius: 6,
-                                      background: "#e7e5e4",
-                                      display: "flex",
-                                      alignItems: "center",
-                                      justifyContent: "center",
-                                      fontSize: 10,
-                                      color: "#57534e",
-                                      padding: 4,
-                                    }}
-                                  >
-                                    {item.name}
-                                  </div>
-                                )}
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              </section>
-
-              <section
-                style={{
-                  background: "#fff",
-                  padding: 20,
-                  borderRadius: 12,
-                  border: "1px solid #e7e5e4",
-                }}
-              >
-                <h2 style={{ fontSize: 18, marginBottom: 12 }}>
-                  Outfit Calendar ({scheduledDates.length})
-                </h2>
-
-                <form
-                  onSubmit={handleScheduleOutfit}
-                  style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 14 }}
-                >
-                  <input
-                    type="date"
-                    value={planDate}
-                    onChange={(e) => setPlanDate(e.target.value)}
-                    style={{
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  />
-                  <select
-                    value={planOutfitId}
-                    onChange={(e) => setPlanOutfitId(e.target.value)}
-                    style={{
-                      flex: 1,
-                      minWidth: 140,
-                      padding: 8,
-                      borderRadius: 8,
-                      border: "1px solid #d6d3d1",
-                    }}
-                  >
-                    {outfits.length === 0 ? (
-                      <option value="">Save an outfit first</option>
-                    ) : (
-                      outfits.map((outfit) => (
-                        <option key={outfit.id} value={outfit.id}>
-                          {outfit.name}
-                        </option>
-                      ))
-                    )}
-                  </select>
-                  <button
-                    type="submit"
-                    style={{
-                      padding: "8px 14px",
-                      borderRadius: 8,
-                      border: "none",
-                      background: "#1c1917",
-                      color: "#fff",
-                      cursor: "pointer",
-                    }}
-                  >
-                    Plan Date
-                  </button>
-                </form>
-
-                {scheduledDates.length === 0 ? (
-                  <p style={{ fontSize: 13, color: "#78716c" }}>
-                    No upcoming outfits scheduled yet. Pick a date and outfit above.
-                  </p>
-                ) : (
-                  <div style={{ display: "grid", gap: 8 }}>
-                    {scheduledDates.map((dateKey) => {
-                      const assignedOutfit = outfits.find(
-                        (o) => String(o.id) === String(calendarPlan[dateKey])
-                      );
-                      return (
-                        <div
-                          key={dateKey}
-                          style={{
-                            display: "flex",
-                            justifyContent: "space-between",
-                            alignItems: "center",
-                            padding: "8px 12px",
-                            borderRadius: 8,
-                            border: "1px solid #e7e5e4",
-                            background: "#fafaf9",
-                            fontSize: 13,
-                          }}
-                        >
-                          <div>
-                            <strong>{formatDateLabel(dateKey)}</strong>
-                            <span style={{ color: "#57534e", marginLeft: 8 }}>
-                              {assignedOutfit ? assignedOutfit.name : "Saved outfit"}
-                            </span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() => handleUnscheduleDate(dateKey)}
-                            style={{
-                              border: "none",
-                              background: "transparent",
-                              color: "#78716c",
-                              cursor: "pointer",
-                              fontSize: 12,
-                            }}
-                          >
-                            Clear
-                          </button>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-              </section>
-            </div>
-          </div>
-
-          {/* Social Lookbook Feed */}
+      ) : activeTab === "wardrobe" ? (
+        <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24 }}>
           <section
             style={{
               background: "#fff",
@@ -1314,170 +682,790 @@ export default function HomePage() {
               border: "1px solid #e7e5e4",
             }}
           >
-            <h2 style={{ fontSize: 18, marginBottom: 12 }}>
-              Lookbook Feed ({feedPosts.length})
-            </h2>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 12,
+              }}
+            >
+              <h2 style={{ fontSize: 18 }}>
+                Wardrobe ({items.length}) · {laundryCount} in laundry
+              </h2>
+              <span style={{ fontSize: 12, color: "#78716c" }}>
+                Click clean items to style
+              </span>
+            </div>
 
             <form
-              onSubmit={handleShareToFeed}
-              style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}
+              onSubmit={handleAddItem}
+              style={{ display: "grid", gap: 10, marginBottom: 16 }}
             >
-              <select
-                value={shareOutfitId}
-                onChange={(e) => setShareOutfitId(e.target.value)}
-                style={{
-                  minWidth: 180,
-                  padding: 8,
-                  borderRadius: 8,
-                  border: "1px solid #d6d3d1",
-                }}
-              >
-                {outfits.length === 0 ? (
-                  <option value="">Save an outfit to share</option>
-                ) : (
-                  outfits.map((outfit) => (
-                    <option key={outfit.id} value={outfit.id}>
-                      {outfit.name}
-                    </option>
-                  ))
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Item name (e.g. Linen blazer)"
+                  value={itemName}
+                  onChange={(e) => setItemName(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                />
+                <select
+                  value={itemCategory}
+                  onChange={(e) => setItemCategory(e.target.value)}
+                  style={{
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                >
+                  <option value="Tops">Tops</option>
+                  <option value="Bottoms">Bottoms</option>
+                  <option value="Outerwear">Outerwear</option>
+                  <option value="Shoes">Shoes</option>
+                  <option value="Accessories">Accessories</option>
+                </select>
+              </div>
+
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Color (e.g. Cream)"
+                  value={itemColor}
+                  onChange={(e) => setItemColor(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                />
+                <input
+                  type="text"
+                  placeholder="Brand (e.g. Zara)"
+                  value={itemBrand}
+                  onChange={(e) => setItemBrand(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                />
+              </div>
+
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <label
+                  style={{
+                    padding: "8px 12px",
+                    borderRadius: 8,
+                    border: "1px dashed #a8a29e",
+                    cursor: "pointer",
+                    fontSize: 14,
+                    color: "#44403c",
+                  }}
+                >
+                  {itemImage ? "Change Photo" : "+ Upload Photo"}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handlePhotoSelect}
+                    style={{ display: "none" }}
+                  />
+                </label>
+
+                {itemImage && (
+                  <img
+                    src={itemImage}
+                    alt="Preview"
+                    style={{
+                      width: 44,
+                      height: 44,
+                      objectFit: "cover",
+                      borderRadius: 6,
+                      border: "1px solid #e7e5e4",
+                    }}
+                  />
                 )}
-              </select>
 
-              <input
-                type="text"
-                placeholder="Add a styling note or occasion..."
-                value={shareCaption}
-                onChange={(e) => setShareCaption(e.target.value)}
-                style={{
-                  flex: 1,
-                  minWidth: 220,
-                  padding: 8,
-                  borderRadius: 8,
-                  border: "1px solid #d6d3d1",
-                }}
-              />
-
-              <button
-                type="submit"
-                style={{
-                  padding: "8px 16px",
-                  borderRadius: 8,
-                  border: "none",
-                  background: "#1c1917",
-                  color: "#fff",
-                  cursor: "pointer",
-                }}
-              >
-                Share Look
-              </button>
+                <button
+                  type="submit"
+                  style={{
+                    marginLeft: "auto",
+                    padding: "8px 16px",
+                    borderRadius: 8,
+                    border: "none",
+                    background: "#1c1917",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                >
+                  Add Item
+                </button>
+              </div>
             </form>
 
             <div
               style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                gap: 14,
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 6,
+                marginBottom: 14,
+                paddingBottom: 12,
+                borderBottom: "1px solid #e7e5e4",
               }}
             >
-              {feedPosts.map((post) => (
-                <article
-                  key={post.id}
+              {[
+                { key: "all", label: "All" },
+                { key: "clean", label: "Clean" },
+                { key: "laundry", label: "In Laundry" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.key)}
                   style={{
-                    border: "1px solid #e7e5e4",
-                    borderRadius: 10,
-                    padding: 14,
-                    background: "#fafaf9",
-                    display: "grid",
-                    gap: 10,
-                    alignContent: "space-between",
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    border: "1px solid #d6d3d1",
+                    background: statusFilter === tab.key ? "#1c1917" : "#fff",
+                    color: statusFilter === tab.key ? "#fff" : "#44403c",
+                    fontSize: 12,
+                    cursor: "pointer",
                   }}
                 >
-                  <div>
+                  {tab.label}
+                </button>
+              ))}
+
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                style={{
+                  marginLeft: "auto",
+                  padding: "4px 8px",
+                  borderRadius: 8,
+                  border: "1px solid #d6d3d1",
+                  fontSize: 12,
+                }}
+              >
+                <option value="All">All Categories</option>
+                <option value="Tops">Tops</option>
+                <option value="Bottoms">Bottoms</option>
+                <option value="Outerwear">Outerwear</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))",
+                gap: 12,
+              }}
+            >
+              {filteredItems.map((item) => {
+                const isSelected = selectedItemIds.includes(item.id);
+                const inLaundry = item.laundry_status === "laundry";
+
+                return (
+                  <div
+                    key={item.id}
+                    onClick={() => toggleSelectItem(item)}
+                    style={{
+                      position: "relative",
+                      border: isSelected
+                        ? "2px solid #1c1917"
+                        : "1px solid #e7e5e4",
+                      borderRadius: 10,
+                      overflow: "hidden",
+                      background: isSelected ? "#f5f5f4" : "#fafaf9",
+                      opacity: inLaundry ? 0.68 : 1,
+                      cursor: "pointer",
+                    }}
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteItem(item.id);
+                      }}
+                      title="Delete item"
+                      style={{
+                        position: "absolute",
+                        top: 6,
+                        right: 6,
+                        width: 24,
+                        height: 24,
+                        borderRadius: "50%",
+                        border: "none",
+                        background: "rgba(28, 25, 23, 0.75)",
+                        color: "#fff",
+                        cursor: "pointer",
+                        fontSize: 12,
+                      }}
+                    >
+                      ×
+                    </button>
+
+                    {isSelected && (
+                      <span
+                        style={{
+                          position: "absolute",
+                          top: 6,
+                          left: 6,
+                          padding: "2px 8px",
+                          borderRadius: 999,
+                          background: "#1c1917",
+                          color: "#fff",
+                          fontSize: 11,
+                        }}
+                      >
+                        Selected
+                      </span>
+                    )}
+
+                    {item.image_url ? (
+                      <img
+                        src={item.image_url}
+                        alt={item.name}
+                        style={{
+                          width: "100%",
+                          height: 150,
+                          objectFit: "cover",
+                          display: "block",
+                        }}
+                      />
+                    ) : (
+                      <div
+                        style={{
+                          width: "100%",
+                          height: 150,
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: "#a8a29e",
+                          fontSize: 12,
+                        }}
+                      >
+                        No photo
+                      </div>
+                    )}
+
+                    <div style={{ padding: 10 }}>
+                      <div style={{ fontWeight: 600, fontSize: 14 }}>
+                        {item.name}
+                      </div>
+                      <div style={{ fontSize: 12, color: "#78716c", marginTop: 2 }}>
+                        {[item.category, item.color].filter(Boolean).join(" · ")}
+                      </div>
+                      {item.brand && (
+                        <div style={{ fontSize: 12, color: "#57534e", marginTop: 2 }}>
+                          {item.brand}
+                        </div>
+                      )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleLaundry(item);
+                        }}
+                        style={{
+                          marginTop: 8,
+                          width: "100%",
+                          padding: "4px 8px",
+                          borderRadius: 6,
+                          border: "1px solid #d6d3d1",
+                          background: inLaundry ? "#fef3c7" : "#ecfdf5",
+                          color: inLaundry ? "#92400e" : "#065f46",
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {inLaundry ? "In Laundry · Mark Clean" : "Clean · Send to Laundry"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
+
+          <section
+            style={{
+              background: "#fff",
+              padding: 20,
+              borderRadius: 12,
+              border: "1px solid #e7e5e4",
+              alignSelf: "start",
+            }}
+          >
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: 8,
+                marginBottom: 12,
+              }}
+            >
+              <h2 style={{ fontSize: 18 }}>
+                Outfit Builder & Saved ({outfits.length})
+              </h2>
+              <button
+                type="button"
+                onClick={handleStyleMe}
+                style={{
+                  padding: "6px 12px",
+                  borderRadius: 8,
+                  border: "1px solid #1c1917",
+                  background: "#f5f5f4",
+                  color: "#1c1917",
+                  fontSize: 12,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                ✦ Style Me
+              </button>
+            </div>
+
+            <form
+              onSubmit={handleAddOutfit}
+              style={{ display: "grid", gap: 10, marginBottom: 18 }}
+            >
+              <div
+                style={{
+                  minHeight: 68,
+                  padding: 10,
+                  borderRadius: 8,
+                  border: "1px dashed #d6d3d1",
+                  background: "#fafaf9",
+                }}
+              >
+                {selectedItems.length === 0 ? (
+                  <p style={{ fontSize: 13, color: "#78716c" }}>
+                    Click <strong>Style Me</strong> or select clean clothing cards on the left.
+                  </p>
+                ) : (
+                  <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    {selectedItems.map((item) => (
+                      <div
+                        key={item.id}
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 6,
+                          padding: "4px 8px",
+                          borderRadius: 6,
+                          background: "#fff",
+                          border: "1px solid #e7e5e4",
+                          fontSize: 12,
+                        }}
+                      >
+                        {item.image_url && (
+                          <img
+                            src={item.image_url}
+                            alt={item.name}
+                            style={{
+                              width: 24,
+                              height: 24,
+                              objectFit: "cover",
+                              borderRadius: 4,
+                            }}
+                          />
+                        )}
+                        <span>{item.name}</span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  placeholder="Outfit name (e.g. Friday dinner)"
+                  value={outfitName}
+                  onChange={(e) => setOutfitName(e.target.value)}
+                  style={{
+                    flex: 1,
+                    padding: 8,
+                    borderRadius: 8,
+                    border: "1px solid #d6d3d1",
+                  }}
+                />
+                <button
+                  type="submit"
+                  style={{
+                    padding: "8px 14px",
+                    borderRadius: 8,
+                    border: "none",
+                    background: "#1c1917",
+                    color: "#fff",
+                    cursor: "pointer",
+                  }}
+                >
+                  Save Outfit
+                </button>
+              </div>
+            </form>
+
+            <div style={{ display: "grid", gap: 12 }}>
+              {outfits.map((outfit) => {
+                const outfitItems = items.filter((item) =>
+                  (outfit.item_ids || []).includes(item.id)
+                );
+                const hasLaundryItem = outfitItems.some(
+                  (item) => item.laundry_status === "laundry"
+                );
+
+                return (
+                  <div
+                    key={outfit.id}
+                    style={{
+                      padding: 12,
+                      borderRadius: 10,
+                      border: "1px solid #e7e5e4",
+                      background: "#fafaf9",
+                    }}
+                  >
                     <div
                       style={{
                         display: "flex",
                         justifyContent: "space-between",
                         alignItems: "center",
-                        marginBottom: 6,
+                        marginBottom: outfitItems.length ? 8 : 0,
                       }}
                     >
-                      <span style={{ fontSize: 12, color: "#78716c" }}>
-                        @{post.author}
-                      </span>
-                      <strong style={{ fontSize: 14 }}>{post.outfitName}</strong>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
+                        {hasLaundryItem && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              padding: "2px 6px",
+                              borderRadius: 999,
+                              background: "#fef3c7",
+                              color: "#92400e",
+                            }}
+                          >
+                            Needs laundry
+                          </span>
+                        )}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteOutfit(outfit.id)}
+                        style={{
+                          border: "none",
+                          background: "transparent",
+                          color: "#78716c",
+                          cursor: "pointer",
+                          fontSize: 12,
+                        }}
+                      >
+                        Delete
+                      </button>
                     </div>
 
-                    {post.photos && post.photos.length > 0 && (
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                        {post.photos.map((photo, idx) => (
-                          <img
-                            key={idx}
-                            src={photo}
-                            alt={post.outfitName}
-                            style={{
-                              width: 58,
-                              height: 58,
-                              objectFit: "cover",
-                              borderRadius: 6,
-                              border: "1px solid #e7e5e4",
-                            }}
-                          />
+                    {outfitItems.length > 0 && (
+                      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                        {outfitItems.map((item) => (
+                          <div
+                            key={item.id}
+                            style={{ width: 56, textAlign: "center" }}
+                          >
+                            {item.image_url ? (
+                              <img
+                                src={item.image_url}
+                                alt={item.name}
+                                style={{
+                                  width: 56,
+                                  height: 56,
+                                  objectFit: "cover",
+                                  borderRadius: 6,
+                                  border: "1px solid #e7e5e4",
+                                  opacity: item.laundry_status === "laundry" ? 0.5 : 1,
+                                }}
+                              />
+                            ) : (
+                              <div
+                                style={{
+                                  width: 56,
+                                  height: 56,
+                                  borderRadius: 6,
+                                  background: "#e7e5e4",
+                                  display: "flex",
+                                  alignItems: "center",
+                                  justifyContent: "center",
+                                  fontSize: 10,
+                                  color: "#57534e",
+                                  padding: 4,
+                                }}
+                              >
+                                {item.name}
+                              </div>
+                            )}
+                          </div>
                         ))}
                       </div>
                     )}
-
-                    <p style={{ fontSize: 13, color: "#44403c" }}>{post.caption}</p>
                   </div>
+                );
+              })}
+            </div>
+          </section>
+        </div>
+      ) : activeTab === "calendar" ? (
+        <section
+          style={{
+            maxWidth: 720,
+            background: "#fff",
+            padding: 24,
+            borderRadius: 12,
+            border: "1px solid #e7e5e4",
+          }}
+        >
+          <h2 style={{ fontSize: 18, marginBottom: 14 }}>
+            Outfit Calendar ({scheduledDates.length})
+          </h2>
 
+          <form
+            onSubmit={handleScheduleOutfit}
+            style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}
+          >
+            <input
+              type="date"
+              value={planDate}
+              onChange={(e) => setPlanDate(e.target.value)}
+              style={{
+                padding: 8,
+                borderRadius: 8,
+                border: "1px solid #d6d3d1",
+              }}
+            />
+            <select
+              value={planOutfitId}
+              onChange={(e) => setPlanOutfitId(e.target.value)}
+              style={{
+                flex: 1,
+                minWidth: 160,
+                padding: 8,
+                borderRadius: 8,
+                border: "1px solid #d6d3d1",
+              }}
+            >
+              {outfits.length === 0 ? (
+                <option value="">Save an outfit first</option>
+              ) : (
+                outfits.map((outfit) => (
+                  <option key={outfit.id} value={outfit.id}>
+                    {outfit.name}
+                  </option>
+                ))
+              )}
+            </select>
+            <button
+              type="submit"
+              style={{
+                padding: "8px 16px",
+                borderRadius: 8,
+                border: "none",
+                background: "#1c1917",
+                color: "#fff",
+                cursor: "pointer",
+              }}
+            >
+              Plan Date
+            </button>
+          </form>
+
+          {scheduledDates.length === 0 ? (
+            <p style={{ fontSize: 13, color: "#78716c" }}>
+              No upcoming outfits scheduled yet. Pick a date and outfit above.
+            </p>
+          ) : (
+            <div style={{ display: "grid", gap: 10 }}>
+              {scheduledDates.map((dateKey) => {
+                const assignedOutfit = outfits.find(
+                  (o) => String(o.id) === String(calendarPlan[dateKey])
+                );
+                return (
+                  <div
+                    key={dateKey}
+                    style={{
+                      display: "flex",
+                      justifyContent: "space-between",
+                      alignItems: "center",
+                      padding: "10px 14px",
+                      borderRadius: 10,
+                      border: "1px solid #e7e5e4",
+                      background: "#fafaf9",
+                      fontSize: 14,
+                    }}
+                  >
+                    <div>
+                      <strong>{formatDateLabel(dateKey)}</strong>
+                      <span style={{ color: "#57534e", marginLeft: 10 }}>
+                        {assignedOutfit ? assignedOutfit.name : "Saved outfit"}
+                      </span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleUnscheduleDate(dateKey)}
+                      style={{
+                        border: "none",
+                        background: "transparent",
+                        color: "#78716c",
+                        cursor: "pointer",
+                        fontSize: 12,
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      ) : (
+        <section
+          style={{
+            background: "#fff",
+            padding: 24,
+            borderRadius: 12,
+            border: "1px solid #e7e5e4",
+          }}
+        >
+          <h2 style={{ fontSize: 18, marginBottom: 14 }}>
+            Lookbook Feed ({feedPosts.length})
+          </h2>
+
+          <form
+            onSubmit={handleShareToFeed}
+            style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}
+          >
+            <select
+              value={shareOutfitId}
+              onChange={(e) => setShareOutfitId(e.target.value)}
+              style={{
+                minWidth: 180,
+                padding: 8,
+                borderRadius: 8,
+                border: "1px solid #d6d3d1",
+              }}
+            >
+              {outfits.length === 0 ? (
+                <option value="">Save an outfit to share</option>
+              ) : (
+                outfits.map((outfit) => (
+                  <option key={outfit.id} value={outfit.id}>
+                    {outfit.name}
+                  </option>
+                ))
+              )}
+            </select>
+
+            <input
+              type="text"
+              placeholder="Add a styling note or occasion..."
+              value={shareCaption}
+              onChange={(e) => setShareCaption(e.target.value)}
+              style={{
+                flex: 1,
+                minWidth: 220,
+                padding: 8,
+                borderRadius: 8,
+                border: "1px solid #d6d3d1",
+              }}
+            />
+
+            <button
+              type="submit"
+              style={{
+                padding: "8px 16px",
+                borderRadius: 8,
+                border: "none",
+                background: "#1c1917",
+                color: "#fff",
+                cursor: "pointer",
+              }}
+            >
+              Share Look
+            </button>
+          </form>
+
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
+              gap: 14,
+            }}
+          >
+            {feedPosts.map((post) => (
+              <article
+                key={post.id}
+                style={{
+                  border: "1px solid #e7e5e4",
+                  borderRadius: 10,
+                  padding: 14,
+                  background: "#fafaf9",
+                  display: "grid",
+                  gap: 10,
+                  alignContent: "space-between",
+                }}
+              >
+                <div>
                   <div
                     style={{
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      paddingTop: 8,
-                      borderTop: "1px solid #e7e5e4",
+                      marginBottom: 6,
                     }}
                   >
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      {(post.tags || []).map((tag) => (
-                        <span
-                          key={tag}
+                    <span style={{ fontSize: 12, color: "#78716c" }}>
+                      @{post.author}
+                    </span>
+                    <strong style={{ fontSize: 14 }}>{post.outfitName}</strong>
+                  </div>
+
+                  {post.photos && post.photos.length > 0 && (
+                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
+                      {post.photos.map((photo, idx) => (
+                        <img
+                          key={idx}
+                          src={photo}
+                          alt={post.outfitName}
                           style={{
-                            fontSize: 11,
-                            padding: "2px 8px",
-                            borderRadius: 999,
-                            background: "#fff",
+                            width: 58,
+                            height: 58,
+                            objectFit: "cover",
+                            borderRadius: 6,
                             border: "1px solid #e7e5e4",
-                            color: "#57534e",
                           }}
-                        >
-                          {tag}
-                        </span>
+                        />
                       ))}
                     </div>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLike(post.id)}
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        border: "1px solid #d6d3d1",
-                        background: post.liked ? "#1c1917" : "#fff",
-                        color: post.liked ? "#fff" : "#1c1917",
-                        fontSize: 12,
-                        cursor: "pointer",
-                      }}
-                    >
-                      ♥ {post.likes}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        </div>
-      )}
-    </main>
-  );
-}
+                  <p style={{ fontSize: 13, color: "#44403c" }}>{post.caption}</p>
+                </div>
+
+                <div
+                  style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    paddingTop: 8,
+                    borderTop: "1px solid #e7e
