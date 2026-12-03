@@ -1,0 +1,9 @@
+{
+  "/_global-error/page": "/_global-error",
+  "/_not-found/page": "/_not-found",
+  "/api/auth/logout/route": "/api/auth/logout",
+  "/api/auth/register/route": "/api/auth/register",
+  "/api/outfits/route": "/api/outfits",
+  "/api/wardrobe/route": "/api/wardrobe",
+  "/page": "/"
+}

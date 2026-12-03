@@ -1,0 +1,53 @@
+import { NextResponse } from "next/server";
+import { query } from "@/db/db";
+import { getCurrentSession } from "@/lib/auth";
+
+export async function GET() {
+  const session = await getCurrentSession();
+  if (!session?.profileId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const res = await query(
+    `SELECT i.*
+     FROM items i
+     JOIN wardrobes w ON w.id = i.wardrobe_id
+     WHERE w.profile_id = $1
+     ORDER BY i.created_at DESC`,
+    [session.profileId]
+  );
+
+  return NextResponse.json({ items: res.rows });
+}
+
+export async function POST(request) {
+  const session = await getCurrentSession();
+  if (!session?.profileId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { name, category, image_url, tags = [], laundry_status = "clean" } =
+    await request.json();
+
+  if (!name) {
+    return NextResponse.json({ error: "Item name is required." }, { status: 400 });
+  }
+
+  const wardrobeRes = await query(
+    "SELECT id FROM wardrobes WHERE profile_id = $1 ORDER BY created_at ASC LIMIT 1",
+    [session.profileId]
+  );
+
+  if (wardrobeRes.rows.length === 0) {
+    return NextResponse.json({ error: "Wardrobe not found." }, { status: 404 });
+  }
+
+  const insertRes = await query(
+    `INSERT INTO items (wardrobe_id, name, category, image_url, tags, laundry_status)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING *`,
+    [wardrobeRes.rows[0].id, name, category || null, image_url || null, tags, laundry_status]
+  );
+
+  return NextResponse.json({ item: insertRes.rows[0] }, { status: 201 });
+}
