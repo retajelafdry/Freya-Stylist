@@ -26,8 +26,15 @@ export async function POST(request) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
-  const { name, category, image_url, tags = [], laundry_status = "clean" } =
-    await request.json();
+  const {
+    name,
+    category,
+    color,
+    brand,
+    image_url,
+    tags = [],
+    laundry_status = "clean",
+  } = await request.json();
 
   if (!name) {
     return NextResponse.json({ error: "Item name is required." }, { status: 400 });
@@ -43,10 +50,19 @@ export async function POST(request) {
   }
 
   const insertRes = await query(
-    `INSERT INTO items (wardrobe_id, name, category, image_url, tags, laundry_status)
-     VALUES ($1, $2, $3, $4, $5, $6)
+    `INSERT INTO items (wardrobe_id, name, category, color, brand, image_url, tags, laundry_status)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
      RETURNING *`,
-    [wardrobeRes.rows[0].id, name, category || null, image_url || null, tags, laundry_status]
+    [
+      wardrobeRes.rows[0].id,
+      name,
+      category || null,
+      color || null,
+      brand || null,
+      image_url || null,
+      tags,
+      laundry_status,
+    ]
   );
 
   return NextResponse.json({ item: insertRes.rows[0] }, { status: 201 });
