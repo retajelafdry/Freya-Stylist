@@ -68,6 +68,38 @@ export async function POST(request) {
   return NextResponse.json({ item: insertRes.rows[0] }, { status: 201 });
 }
 
+export async function PATCH(request) {
+  const session = await getCurrentSession();
+  if (!session?.profileId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { id, laundry_status } = await request.json();
+  if (!id || !["clean", "laundry"].includes(laundry_status)) {
+    return NextResponse.json(
+      { error: "Valid item ID and laundry_status are required." },
+      { status: 400 }
+    );
+  }
+
+  const res = await query(
+    `UPDATE items i
+     SET laundry_status = $1
+     FROM wardrobes w
+     WHERE i.wardrobe_id = w.id
+       AND i.id = $2
+       AND w.profile_id = $3
+     RETURNING i.*`,
+    [laundry_status, id, session.profileId]
+  );
+
+  if (res.rows.length === 0) {
+    return NextResponse.json({ error: "Item not found." }, { status: 404 });
+  }
+
+  return NextResponse.json({ item: res.rows[0] });
+}
+
 export async function DELETE(request) {
   const session = await getCurrentSession();
   if (!session?.profileId) {

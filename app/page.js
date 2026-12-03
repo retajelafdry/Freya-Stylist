@@ -41,6 +41,9 @@ export default function HomePage() {
   const [itemBrand, setItemBrand] = useState("");
   const [itemImage, setItemImage] = useState("");
 
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [categoryFilter, setCategoryFilter] = useState("All");
+
   const [selectedItemIds, setSelectedItemIds] = useState([]);
   const [outfitName, setOutfitName] = useState("");
 
@@ -158,6 +161,27 @@ export default function HomePage() {
     }
   }
 
+  async function handleToggleLaundry(item) {
+    const nextStatus = item.laundry_status === "laundry" ? "clean" : "laundry";
+    const res = await fetch("/api/wardrobe", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: item.id, laundry_status: nextStatus }),
+    });
+
+    if (res.ok) {
+      if (nextStatus === "laundry") {
+        setSelectedItemIds((prev) => prev.filter((id) => id !== item.id));
+      }
+      setMessage(
+        nextStatus === "laundry"
+          ? `Sent "${item.name}" to laundry.`
+          : `Marked "${item.name}" as clean.`
+      );
+      await loadWorkspace();
+    }
+  }
+
   async function handleDeleteItem(id) {
     const res = await fetch(`/api/wardrobe?id=${id}`, { method: "DELETE" });
     if (res.ok) {
@@ -167,9 +191,15 @@ export default function HomePage() {
     }
   }
 
-  function toggleSelectItem(id) {
+  function toggleSelectItem(item) {
+    if (item.laundry_status === "laundry") {
+      setMessage(`"${item.name}" is in laundry — mark it clean first to style it.`);
+      return;
+    }
     setSelectedItemIds((prev) =>
-      prev.includes(id) ? prev.filter((itemId) => itemId !== id) : [...prev, id]
+      prev.includes(item.id)
+        ? prev.filter((itemId) => itemId !== item.id)
+        : [...prev, item.id]
     );
   }
 
@@ -208,7 +238,15 @@ export default function HomePage() {
     }
   }
 
+  const filteredItems = items.filter((item) => {
+    const status = item.laundry_status || "clean";
+    if (statusFilter !== "all" && status !== statusFilter) return false;
+    if (categoryFilter !== "All" && item.category !== categoryFilter) return false;
+    return true;
+  });
+
   const selectedItems = items.filter((item) => selectedItemIds.includes(item.id));
+  const laundryCount = items.filter((i) => i.laundry_status === "laundry").length;
 
   return (
     <main style={{ maxWidth: 1080, margin: "40px auto", padding: "0 20px" }}>
@@ -327,7 +365,7 @@ export default function HomePage() {
           </form>
         </section>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 24 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "1.45fr 1fr", gap: 24 }}>
           <section
             style={{
               background: "#fff",
@@ -344,15 +382,17 @@ export default function HomePage() {
                 marginBottom: 12,
               }}
             >
-              <h2 style={{ fontSize: 18 }}>Wardrobe ({items.length})</h2>
+              <h2 style={{ fontSize: 18 }}>
+                Wardrobe ({items.length}) · {laundryCount} in laundry
+              </h2>
               <span style={{ fontSize: 12, color: "#78716c" }}>
-                Click items to build an outfit
+                Click clean items to style
               </span>
             </div>
 
             <form
               onSubmit={handleAddItem}
-              style={{ display: "grid", gap: 10, marginBottom: 18 }}
+              style={{ display: "grid", gap: 10, marginBottom: 16 }}
             >
               <div style={{ display: "flex", gap: 8 }}>
                 <input
@@ -462,19 +502,75 @@ export default function HomePage() {
               </div>
             </form>
 
+            {/* Filter Bar */}
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                gap: 6,
+                marginBottom: 14,
+                paddingBottom: 12,
+                borderBottom: "1px solid #e7e5e4",
+              }}
+            >
+              {[
+                { key: "all", label: "All" },
+                { key: "clean", label: "Clean" },
+                { key: "laundry", label: "In Laundry" },
+              ].map((tab) => (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.key)}
+                  style={{
+                    padding: "4px 10px",
+                    borderRadius: 999,
+                    border: "1px solid #d6d3d1",
+                    background: statusFilter === tab.key ? "#1c1917" : "#fff",
+                    color: statusFilter === tab.key ? "#fff" : "#44403c",
+                    fontSize: 12,
+                    cursor: "pointer",
+                  }}
+                >
+                  {tab.label}
+                </button>
+              ))}
+
+              <select
+                value={categoryFilter}
+                onChange={(e) => setCategoryFilter(e.target.value)}
+                style={{
+                  marginLeft: "auto",
+                  padding: "4px 8px",
+                  borderRadius: 8,
+                  border: "1px solid #d6d3d1",
+                  fontSize: 12,
+                }}
+              >
+                <option value="All">All Categories</option>
+                <option value="Tops">Tops</option>
+                <option value="Bottoms">Bottoms</option>
+                <option value="Outerwear">Outerwear</option>
+                <option value="Shoes">Shoes</option>
+                <option value="Accessories">Accessories</option>
+              </select>
+            </div>
+
             <div
               style={{
                 display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(150px, 1fr))",
+                gridTemplateColumns: "repeat(auto-fill, minmax(155px, 1fr))",
                 gap: 12,
               }}
             >
-              {items.map((item) => {
+              {filteredItems.map((item) => {
                 const isSelected = selectedItemIds.includes(item.id);
+                const inLaundry = item.laundry_status === "laundry";
+
                 return (
                   <div
                     key={item.id}
-                    onClick={() => toggleSelectItem(item.id)}
+                    onClick={() => toggleSelectItem(item)}
                     style={{
                       position: "relative",
                       border: isSelected
@@ -483,6 +579,7 @@ export default function HomePage() {
                       borderRadius: 10,
                       overflow: "hidden",
                       background: isSelected ? "#f5f5f4" : "#fafaf9",
+                      opacity: inLaundry ? 0.68 : 1,
                       cursor: "pointer",
                     }}
                   >
@@ -553,6 +650,7 @@ export default function HomePage() {
                         No photo
                       </div>
                     )}
+
                     <div style={{ padding: 10 }}>
                       <div style={{ fontWeight: 600, fontSize: 14 }}>
                         {item.name}
@@ -565,6 +663,28 @@ export default function HomePage() {
                           {item.brand}
                         </div>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleToggleLaundry(item);
+                        }}
+                        style={{
+                          marginTop: 8,
+                          width: "100%",
+                          padding: "4px 8px",
+                          borderRadius: 6,
+                          border: "1px solid #d6d3d1",
+                          background: inLaundry ? "#fef3c7" : "#ecfdf5",
+                          color: inLaundry ? "#92400e" : "#065f46",
+                          fontSize: 11,
+                          fontWeight: 600,
+                          cursor: "pointer",
+                        }}
+                      >
+                        {inLaundry ? "In Laundry · Mark Clean" : "Clean · Send to Laundry"}
+                      </button>
                     </div>
                   </div>
                 );
@@ -599,7 +719,7 @@ export default function HomePage() {
               >
                 {selectedItems.length === 0 ? (
                   <p style={{ fontSize: 13, color: "#78716c" }}>
-                    Click clothing cards on the left to assemble an outfit.
+                    Click clean clothing cards on the left to assemble an outfit.
                   </p>
                 ) : (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -670,6 +790,10 @@ export default function HomePage() {
                 const outfitItems = items.filter((item) =>
                   (outfit.item_ids || []).includes(item.id)
                 );
+                const hasLaundryItem = outfitItems.some(
+                  (item) => item.laundry_status === "laundry"
+                );
+
                 return (
                   <div
                     key={outfit.id}
@@ -688,7 +812,22 @@ export default function HomePage() {
                         marginBottom: outfitItems.length ? 8 : 0,
                       }}
                     >
-                      <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
+                        {hasLaundryItem && (
+                          <span
+                            style={{
+                              fontSize: 11,
+                              padding: "2px 6px",
+                              borderRadius: 999,
+                              background: "#fef3c7",
+                              color: "#92400e",
+                            }}
+                          >
+                            Needs laundry
+                          </span>
+                        )}
+                      </div>
                       <button
                         type="button"
                         onClick={() => handleDeleteOutfit(outfit.id)}
@@ -721,6 +860,7 @@ export default function HomePage() {
                                   objectFit: "cover",
                                   borderRadius: 6,
                                   border: "1px solid #e7e5e4",
+                                  opacity: item.laundry_status === "laundry" ? 0.5 : 1,
                                 }}
                               />
                             ) : (
