@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 export default function HomePage() {
   const [mode, setMode] = useState("login");
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
@@ -54,7 +54,9 @@ export default function HomePage() {
     const endpoint =
       mode === "register" ? "/api/auth/register" : "/api/auth/login";
     const payload =
-      mode === "register" ? { name, email, password } : { email, password };
+      mode === "register"
+        ? { username, email, password }
+        : { email, password };
 
     try {
       const res = await fetch(endpoint, {
@@ -205,9 +207,9 @@ export default function HomePage() {
             {mode === "register" && (
               <input
                 type="text"
-                placeholder="Your name"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
+                placeholder="Username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
                 required
                 style={{ padding: 10, borderRadius: 8, border: "1px solid #d6d3d1" }}
               />
