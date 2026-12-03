@@ -1,9 +1,0 @@
-{
-  "/_global-error/page": "app/_global-error/page.js",
-  "/_not-found/page": "app/_not-found/page.js",
-  "/api/auth/logout/route": "app/api/auth/logout/route.js",
-  "/api/auth/register/route": "app/api/auth/register/route.js",
-  "/api/outfits/route": "app/api/outfits/route.js",
-  "/api/wardrobe/route": "app/api/wardrobe/route.js",
-  "/page": "app/page.js"
-}
