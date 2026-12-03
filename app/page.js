@@ -97,40 +97,45 @@ function formatDateLabel(isoDate) {
 }
 
 const THEME = {
-  bg: "#fbf8f4",
+  bg: "#fcf9f6",
   surface: "#ffffff",
-  surfaceSoft: "#f6f1ea",
-  border: "#e8dfd3",
-  ink: "#261f1b",
-  muted: "#74685f",
-  accent: "#9f4a38",
-  accentSoft: "#f9ece8",
-  accentBorder: "#e7b9ae",
+  surfaceSoft: "#f8f2ef",
+  burgundy: "#4a0e1d",
+  burgundyDeep: "#320712",
+  burgundySoft: "#f6ebee",
+  gold: "#c99e28",
+  goldBright: "#e0b842",
+  goldBorder: "#d4af37",
+  goldSoft: "#fdf7e4",
+  goldText: "#7c5b08",
+  ink: "#261016",
+  muted: "#6d535a",
   cleanBg: "#edf7f1",
   cleanInk: "#1f6843",
-  laundryBg: "#fef5e4",
-  laundryInk: "#995c12",
+  laundryBg: "#fef4e2",
+  laundryInk: "#8f550d",
 };
 
 const inputStyle = {
   padding: "9px 12px",
   borderRadius: 10,
-  border: `1px solid ${THEME.border}`,
+  border: `1px solid ${THEME.goldBorder}`,
   background: THEME.surface,
   color: THEME.ink,
   fontSize: 14,
   outline: "none",
 };
 
-const primaryBtnStyle = {
+const goldBtnStyle = {
   padding: "9px 16px",
   borderRadius: 10,
-  border: "none",
-  background: THEME.accent,
-  color: "#fff",
+  border: `1px solid ${THEME.goldBorder}`,
+  background: `linear-gradient(135deg, ${THEME.goldBright} 0%, ${THEME.gold} 100%)`,
+  color: THEME.burgundyDeep,
   fontSize: 13,
-  fontWeight: 600,
+  fontWeight: 700,
   cursor: "pointer",
+  boxShadow: "0 2px 6px rgba(201, 158, 40, 0.22)",
 };
 
 export default function HomePage() {
@@ -244,7 +249,7 @@ export default function HomePage() {
           loadedOutfits.some((o) => String(o.id) === String(prev)) ? prev : firstId
         );
       }
-      setMessage("Your personal digital wardrobe & stylist.");
+      setMessage("Your personal burgundy & gold digital stylist.");
     } catch {
       setAuthed(false);
       setMessage("Could not reach API routes.");
@@ -570,7 +575,7 @@ export default function HomePage() {
     <div
       style={{
         minHeight: "100vh",
-        background: `linear-gradient(180deg, ${THEME.surfaceSoft} 0%, ${THEME.bg} 280px)`,
+        background: `linear-gradient(180deg, ${THEME.burgundySoft} 0%, ${THEME.bg} 300px)`,
         color: THEME.ink,
         padding: "32px 20px 64px",
       }}
@@ -583,33 +588,43 @@ export default function HomePage() {
             alignItems: "center",
             flexWrap: "wrap",
             gap: 14,
-            padding: "18px 22px",
+            padding: "20px 24px",
             borderRadius: 16,
-            background: THEME.surface,
-            border: `1px solid ${THEME.border}`,
+            background: `linear-gradient(135deg, ${THEME.burgundy} 0%, ${THEME.burgundyDeep} 100%)`,
+            border: `1px solid ${THEME.goldBorder}`,
+            boxShadow: "0 8px 24px rgba(74, 14, 29, 0.14)",
             marginBottom: 22,
           }}
         >
           <div>
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-              <h1 style={{ fontSize: 30, fontWeight: 700, letterSpacing: "-0.02em", margin: 0 }}>
+              <h1
+                style={{
+                  fontSize: 30,
+                  fontWeight: 700,
+                  letterSpacing: "-0.02em",
+                  margin: 0,
+                  color: "#fff8eb",
+                }}
+              >
                 Freya
               </h1>
               <span
                 style={{
                   fontSize: 11,
-                  fontWeight: 600,
-                  padding: "3px 9px",
+                  fontWeight: 700,
+                  letterSpacing: "0.08em",
+                  padding: "3px 10px",
                   borderRadius: 999,
-                  background: THEME.accentSoft,
-                  color: THEME.accent,
-                  border: `1px solid ${THEME.accentBorder}`,
+                  background: THEME.goldSoft,
+                  color: THEME.goldText,
+                  border: `1px solid ${THEME.goldBorder}`,
                 }}
               >
-                ATELIER
+                ROYAL ATELIER
               </span>
             </div>
-            <p style={{ marginTop: 4, color: THEME.muted, fontSize: 14 }}>{message}</p>
+            <p style={{ marginTop: 4, color: "#ebd7dc", fontSize: 14 }}>{message}</p>
           </div>
 
           {authed && (
@@ -617,11 +632,11 @@ export default function HomePage() {
               <nav
                 style={{
                   display: "flex",
-                  gap: 4,
+                  gap: 6,
                   padding: 4,
                   borderRadius: 12,
-                  background: THEME.surfaceSoft,
-                  border: `1px solid ${THEME.border}`,
+                  background: THEME.burgundyDeep,
+                  border: `1px solid ${THEME.goldBorder}`,
                 }}
               >
                 {TABS.map((tab) => {
@@ -634,11 +649,13 @@ export default function HomePage() {
                       style={{
                         padding: "7px 14px",
                         borderRadius: 9,
-                        border: "none",
-                        background: active ? THEME.accent : "transparent",
-                        color: active ? "#fff" : THEME.ink,
+                        border: active ? `1px solid ${THEME.goldBright}` : "1px solid transparent",
+                        background: active
+                          ? `linear-gradient(135deg, ${THEME.goldBright} 0%, ${THEME.gold} 100%)`
+                          : "transparent",
+                        color: active ? THEME.burgundyDeep : "#f5e6ea",
                         fontSize: 13,
-                        fontWeight: 600,
+                        fontWeight: 700,
                         cursor: "pointer",
                       }}
                     >
@@ -653,11 +670,11 @@ export default function HomePage() {
                 style={{
                   padding: "8px 14px",
                   borderRadius: 10,
-                  border: `1px solid ${THEME.border}`,
-                  background: THEME.surface,
-                  color: THEME.muted,
+                  border: `1px solid ${THEME.goldBorder}`,
+                  background: "transparent",
+                  color: THEME.goldBright,
                   fontSize: 13,
-                  fontWeight: 500,
+                  fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
@@ -675,7 +692,8 @@ export default function HomePage() {
               background: THEME.surface,
               padding: 26,
               borderRadius: 16,
-              border: `1px solid ${THEME.border}`,
+              border: `1px solid ${THEME.goldBorder}`,
+              boxShadow: "0 6px 20px rgba(74, 14, 29, 0.08)",
             }}
           >
             <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
@@ -686,10 +704,13 @@ export default function HomePage() {
                   flex: 1,
                   padding: "9px 12px",
                   borderRadius: 10,
-                  border: `1px solid ${THEME.accent}`,
-                  background: mode === "login" ? THEME.accent : THEME.surface,
-                  color: mode === "login" ? "#fff" : THEME.accent,
-                  fontWeight: 600,
+                  border: `1px solid ${THEME.goldBorder}`,
+                  background:
+                    mode === "login"
+                      ? `linear-gradient(135deg, ${THEME.goldBright} 0%, ${THEME.gold} 100%)`
+                      : THEME.burgundySoft,
+                  color: mode === "login" ? THEME.burgundyDeep : THEME.burgundy,
+                  fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
@@ -702,10 +723,13 @@ export default function HomePage() {
                   flex: 1,
                   padding: "9px 12px",
                   borderRadius: 10,
-                  border: `1px solid ${THEME.accent}`,
-                  background: mode === "register" ? THEME.accent : THEME.surface,
-                  color: mode === "register" ? "#fff" : THEME.accent,
-                  fontWeight: 600,
+                  border: `1px solid ${THEME.goldBorder}`,
+                  background:
+                    mode === "register"
+                      ? `linear-gradient(135deg, ${THEME.goldBright} 0%, ${THEME.gold} 100%)`
+                      : THEME.burgundySoft,
+                  color: mode === "register" ? THEME.burgundyDeep : THEME.burgundy,
+                  fontWeight: 700,
                   cursor: "pointer",
                 }}
               >
@@ -740,7 +764,7 @@ export default function HomePage() {
                 required
                 style={inputStyle}
               />
-              <button type="submit" style={{ ...primaryBtnStyle, padding: 11 }}>
+              <button type="submit" style={{ ...goldBtnStyle, padding: 11 }}>
                 {mode === "register" ? "Create Account" : "Sign In"}
               </button>
             </form>
@@ -752,7 +776,7 @@ export default function HomePage() {
                 background: THEME.surface,
                 padding: 22,
                 borderRadius: 16,
-                border: `1px solid ${THEME.border}`,
+                border: `1px solid ${THEME.goldBorder}`,
               }}
             >
               <div
@@ -763,7 +787,7 @@ export default function HomePage() {
                   marginBottom: 14,
                 }}
               >
-                <h2 style={{ fontSize: 18, margin: 0 }}>
+                <h2 style={{ fontSize: 18, margin: 0, color: THEME.burgundy }}>
                   Wardrobe ({items.length}) ·{" "}
                   <span style={{ color: THEME.laundryInk, fontSize: 14 }}>
                     {laundryCount} in laundry
@@ -783,13 +807,13 @@ export default function HomePage() {
                   padding: 14,
                   borderRadius: 12,
                   background: THEME.surfaceSoft,
-                  border: `1px solid ${THEME.border}`,
+                  border: `1px solid ${THEME.goldBorder}`,
                 }}
               >
                 <div style={{ display: "flex", gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Item name (e.g. Linen blazer)"
+                    placeholder="Item name (e.g. Velvet blazer)"
                     value={itemName}
                     onChange={(e) => setItemName(e.target.value)}
                     style={{ ...inputStyle, flex: 1 }}
@@ -810,7 +834,7 @@ export default function HomePage() {
                 <div style={{ display: "flex", gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Color (e.g. Terracotta)"
+                    placeholder="Color (e.g. Burgundy)"
                     value={itemColor}
                     onChange={(e) => setItemColor(e.target.value)}
                     style={{ ...inputStyle, flex: 1 }}
@@ -829,12 +853,12 @@ export default function HomePage() {
                     style={{
                       padding: "8px 12px",
                       borderRadius: 10,
-                      border: `1px dashed ${THEME.accentBorder}`,
-                      background: THEME.surface,
+                      border: `1px dashed ${THEME.goldBorder}`,
+                      background: THEME.goldSoft,
                       cursor: "pointer",
                       fontSize: 13,
-                      color: THEME.accent,
-                      fontWeight: 500,
+                      color: THEME.burgundy,
+                      fontWeight: 600,
                     }}
                   >
                     {itemImage ? "Change Photo" : "+ Upload Photo"}
@@ -855,12 +879,12 @@ export default function HomePage() {
                         height: 44,
                         objectFit: "cover",
                         borderRadius: 8,
-                        border: `1px solid ${THEME.border}`,
+                        border: `1px solid ${THEME.goldBorder}`,
                       }}
                     />
                   )}
 
-                  <button type="submit" style={{ ...primaryBtnStyle, marginLeft: "auto" }}>
+                  <button type="submit" style={{ ...goldBtnStyle, marginLeft: "auto" }}>
                     Add Item
                   </button>
                 </div>
@@ -873,34 +897,35 @@ export default function HomePage() {
                   gap: 6,
                   marginBottom: 14,
                   paddingBottom: 12,
-                  borderBottom: `1px solid ${THEME.border}`,
+                  borderBottom: `1px solid ${THEME.goldBorder}`,
                 }}
               >
                 {[
                   { key: "all", label: "All" },
                   { key: "clean", label: "Clean" },
                   { key: "laundry", label: "In Laundry" },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    onClick={() => setStatusFilter(tab.key)}
-                    style={{
-                      padding: "5px 12px",
-                      borderRadius: 999,
-                      border: `1px solid ${
-                        statusFilter === tab.key ? THEME.accent : THEME.border
-                      }`,
-                      background: statusFilter === tab.key ? THEME.accent : THEME.surface,
-                      color: statusFilter === tab.key ? "#fff" : THEME.muted,
-                      fontSize: 12,
-                      fontWeight: 600,
-                      cursor: "pointer",
-                    }}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+                ].map((tab) => {
+                  const isActive = statusFilter === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.key)}
+                      style={{
+                        padding: "5px 12px",
+                        borderRadius: 999,
+                        border: `1px solid ${THEME.goldBorder}`,
+                        background: isActive ? THEME.burgundy : THEME.surface,
+                        color: isActive ? THEME.goldBright : THEME.burgundy,
+                        fontSize: 12,
+                        fontWeight: 700,
+                        cursor: "pointer",
+                      }}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
 
                 <select
                   value={categoryFilter}
@@ -934,13 +959,14 @@ export default function HomePage() {
                       style={{
                         position: "relative",
                         border: isSelected
-                          ? `2px solid ${THEME.accent}`
-                          : `1px solid ${THEME.border}`,
+                          ? `2px solid ${THEME.goldBorder}`
+                          : `1px solid ${THEME.goldBorder}`,
                         borderRadius: 12,
                         overflow: "hidden",
-                        background: isSelected ? THEME.accentSoft : THEME.surfaceSoft,
+                        background: isSelected ? THEME.goldSoft : THEME.surface,
                         opacity: inLaundry ? 0.72 : 1,
                         cursor: "pointer",
+                        boxShadow: isSelected ? "0 0 0 2px rgba(74, 14, 29, 0.14)" : "none",
                       }}
                     >
                       <button
@@ -957,11 +983,12 @@ export default function HomePage() {
                           width: 24,
                           height: 24,
                           borderRadius: "50%",
-                          border: "none",
-                          background: "rgba(38, 31, 27, 0.72)",
-                          color: "#fff",
+                          border: `1px solid ${THEME.goldBorder}`,
+                          background: THEME.burgundy,
+                          color: THEME.goldBright,
                           cursor: "pointer",
                           fontSize: 12,
+                          fontWeight: 700,
                         }}
                       >
                         ×
@@ -975,10 +1002,11 @@ export default function HomePage() {
                             left: 6,
                             padding: "2px 8px",
                             borderRadius: 999,
-                            background: THEME.accent,
-                            color: "#fff",
+                            background: THEME.burgundy,
+                            color: THEME.goldBright,
+                            border: `1px solid ${THEME.goldBorder}`,
                             fontSize: 11,
-                            fontWeight: 600,
+                            fontWeight: 700,
                           }}
                         >
                           Selected
@@ -1006,7 +1034,7 @@ export default function HomePage() {
                             justifyContent: "center",
                             color: THEME.muted,
                             fontSize: 12,
-                            background: THEME.surface,
+                            background: THEME.surfaceSoft,
                           }}
                         >
                           No photo
@@ -1014,12 +1042,14 @@ export default function HomePage() {
                       )}
 
                       <div style={{ padding: 10, background: THEME.surface }}>
-                        <div style={{ fontWeight: 600, fontSize: 14 }}>{item.name}</div>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: THEME.burgundy }}>
+                          {item.name}
+                        </div>
                         <div style={{ fontSize: 12, color: THEME.muted, marginTop: 2 }}>
                           {[item.category, item.color].filter(Boolean).join(" · ")}
                         </div>
                         {item.brand && (
-                          <div style={{ fontSize: 12, color: THEME.muted, marginTop: 2 }}>
+                          <div style={{ fontSize: 12, color: THEME.goldText, fontWeight: 600, marginTop: 2 }}>
                             {item.brand}
                           </div>
                         )}
@@ -1035,11 +1065,11 @@ export default function HomePage() {
                             width: "100%",
                             padding: "5px 8px",
                             borderRadius: 8,
-                            border: "none",
+                            border: `1px solid ${inLaundry ? THEME.goldBorder : "transparent"}`,
                             background: inLaundry ? THEME.laundryBg : THEME.cleanBg,
                             color: inLaundry ? THEME.laundryInk : THEME.cleanInk,
                             fontSize: 11,
-                            fontWeight: 600,
+                            fontWeight: 700,
                             cursor: "pointer",
                           }}
                         >
@@ -1057,7 +1087,7 @@ export default function HomePage() {
                 background: THEME.surface,
                 padding: 22,
                 borderRadius: 16,
-                border: `1px solid ${THEME.border}`,
+                border: `1px solid ${THEME.goldBorder}`,
                 alignSelf: "start",
               }}
             >
@@ -1070,22 +1100,13 @@ export default function HomePage() {
                   marginBottom: 14,
                 }}
               >
-                <h2 style={{ fontSize: 18, margin: 0 }}>
+                <h2 style={{ fontSize: 18, margin: 0, color: THEME.burgundy }}>
                   Outfit Builder ({outfits.length})
                 </h2>
                 <button
                   type="button"
                   onClick={handleStyleMe}
-                  style={{
-                    padding: "7px 12px",
-                    borderRadius: 10,
-                    border: `1px solid ${THEME.accentBorder}`,
-                    background: THEME.accentSoft,
-                    color: THEME.accent,
-                    fontSize: 12,
-                    fontWeight: 700,
-                    cursor: "pointer",
-                  }}
+                  style={goldBtnStyle}
                 >
                   ✦ Style Me
                 </button>
@@ -1100,7 +1121,7 @@ export default function HomePage() {
                     minHeight: 68,
                     padding: 10,
                     borderRadius: 12,
-                    border: `1px dashed ${THEME.border}`,
+                    border: `1px dashed ${THEME.goldBorder}`,
                     background: THEME.surfaceSoft,
                   }}
                 >
@@ -1119,9 +1140,11 @@ export default function HomePage() {
                             gap: 6,
                             padding: "4px 8px",
                             borderRadius: 8,
-                            background: THEME.surface,
-                            border: `1px solid ${THEME.border}`,
+                            background: THEME.goldSoft,
+                            border: `1px solid ${THEME.goldBorder}`,
                             fontSize: 12,
+                            color: THEME.burgundy,
+                            fontWeight: 600,
                           }}
                         >
                           {item.image_url && (
@@ -1146,12 +1169,12 @@ export default function HomePage() {
                 <div style={{ display: "flex", gap: 8 }}>
                   <input
                     type="text"
-                    placeholder="Outfit name (e.g. Friday dinner)"
+                    placeholder="Outfit name (e.g. Gala evening)"
                     value={outfitName}
                     onChange={(e) => setOutfitName(e.target.value)}
                     style={{ ...inputStyle, flex: 1 }}
                   />
-                  <button type="submit" style={primaryBtnStyle}>
+                  <button type="submit" style={goldBtnStyle}>
                     Save Outfit
                   </button>
                 </div>
@@ -1172,7 +1195,7 @@ export default function HomePage() {
                       style={{
                         padding: 12,
                         borderRadius: 12,
-                        border: `1px solid ${THEME.border}`,
+                        border: `1px solid ${THEME.goldBorder}`,
                         background: THEME.surfaceSoft,
                       }}
                     >
@@ -1185,12 +1208,14 @@ export default function HomePage() {
                         }}
                       >
                         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                          <strong style={{ fontSize: 15 }}>{outfit.name}</strong>
+                          <strong style={{ fontSize: 15, color: THEME.burgundy }}>
+                            {outfit.name}
+                          </strong>
                           {hasLaundryItem && (
                             <span
                               style={{
                                 fontSize: 11,
-                                fontWeight: 600,
+                                fontWeight: 700,
                                 padding: "2px 7px",
                                 borderRadius: 999,
                                 background: THEME.laundryBg,
@@ -1229,7 +1254,7 @@ export default function HomePage() {
                                     height: 56,
                                     objectFit: "cover",
                                     borderRadius: 8,
-                                    border: `1px solid ${THEME.border}`,
+                                    border: `1px solid ${THEME.goldBorder}`,
                                     opacity: item.laundry_status === "laundry" ? 0.5 : 1,
                                   }}
                                 />
@@ -1240,7 +1265,7 @@ export default function HomePage() {
                                     height: 56,
                                     borderRadius: 8,
                                     background: THEME.surface,
-                                    border: `1px solid ${THEME.border}`,
+                                    border: `1px solid ${THEME.goldBorder}`,
                                     display: "flex",
                                     alignItems: "center",
                                     justifyContent: "center",
@@ -1269,10 +1294,10 @@ export default function HomePage() {
               background: THEME.surface,
               padding: 24,
               borderRadius: 16,
-              border: `1px solid ${THEME.border}`,
+              border: `1px solid ${THEME.goldBorder}`,
             }}
           >
-            <h2 style={{ fontSize: 18, marginTop: 0, marginBottom: 14 }}>
+            <h2 style={{ fontSize: 18, marginTop: 0, marginBottom: 14, color: THEME.burgundy }}>
               Outfit Calendar ({scheduledDates.length})
             </h2>
 
@@ -1301,7 +1326,7 @@ export default function HomePage() {
                   ))
                 )}
               </select>
-              <button type="submit" style={primaryBtnStyle}>
+              <button type="submit" style={goldBtnStyle}>
                 Plan Date
               </button>
             </form>
@@ -1325,14 +1350,14 @@ export default function HomePage() {
                         alignItems: "center",
                         padding: "10px 14px",
                         borderRadius: 12,
-                        border: `1px solid ${THEME.border}`,
+                        border: `1px solid ${THEME.goldBorder}`,
                         background: THEME.surfaceSoft,
                         fontSize: 14,
                       }}
                     >
                       <div>
-                        <strong>{formatDateLabel(dateKey)}</strong>
-                        <span style={{ color: THEME.accent, fontWeight: 600, marginLeft: 10 }}>
+                        <strong style={{ color: THEME.burgundy }}>{formatDateLabel(dateKey)}</strong>
+                        <span style={{ color: THEME.goldText, fontWeight: 700, marginLeft: 10 }}>
                           {assignedOutfit ? assignedOutfit.name : "Saved outfit"}
                         </span>
                       </div>
@@ -1361,10 +1386,10 @@ export default function HomePage() {
               background: THEME.surface,
               padding: 24,
               borderRadius: 16,
-              border: `1px solid ${THEME.border}`,
+              border: `1px solid ${THEME.goldBorder}`,
             }}
           >
-            <h2 style={{ fontSize: 18, marginTop: 0, marginBottom: 14 }}>
+            <h2 style={{ fontSize: 18, marginTop: 0, marginBottom: 14, color: THEME.burgundy }}>
               Lookbook Feed ({feedPosts.length})
             </h2>
 
@@ -1396,122 +1421,6 @@ export default function HomePage() {
                 style={{ ...inputStyle, flex: 1, minWidth: 220 }}
               />
 
-              <button type="submit" style={primaryBtnStyle}>
+              <button type="submit" style={goldBtnStyle}>
                 Share Look
               </button>
-            </form>
-
-            <div
-              style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(260px, 1fr))",
-                gap: 14,
-              }}
-            >
-              {feedPosts.map((post) => (
-                <article
-                  key={post.id}
-                  style={{
-                    border: `1px solid ${THEME.border}`,
-                    borderRadius: 12,
-                    padding: 14,
-                    background: THEME.surfaceSoft,
-                    display: "grid",
-                    gap: 10,
-                    alignContent: "space-between",
-                  }}
-                >
-                  <div>
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        marginBottom: 6,
-                      }}
-                    >
-                      <span style={{ fontSize: 12, color: THEME.muted }}>
-                        @{post.author}
-                      </span>
-                      <strong style={{ fontSize: 14, color: THEME.accent }}>
-                        {post.outfitName}
-                      </strong>
-                    </div>
-
-                    {post.photos && post.photos.length > 0 && (
-                      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 8 }}>
-                        {post.photos.map((photo, idx) => (
-                          <img
-                            key={idx}
-                            src={photo}
-                            alt={post.outfitName}
-                            style={{
-                              width: 58,
-                              height: 58,
-                              objectFit: "cover",
-                              borderRadius: 8,
-                              border: `1px solid ${THEME.border}`,
-                            }}
-                          />
-                        ))}
-                      </div>
-                    )}
-
-                    <p style={{ fontSize: 13, color: THEME.ink, margin: 0 }}>{post.caption}</p>
-                  </div>
-
-                  <div
-                    style={{
-                      display: "flex",
-                      justifyContent: "space-between",
-                      alignItems: "center",
-                      paddingTop: 8,
-                      borderTop: `1px solid ${THEME.border}`,
-                    }}
-                  >
-                    <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                      {(post.tags || []).map((tag) => (
-                        <span
-                          key={tag}
-                          style={{
-                            fontSize: 11,
-                            padding: "2px 8px",
-                            borderRadius: 999,
-                            background: THEME.surface,
-                            border: `1px solid ${THEME.border}`,
-                            color: THEME.muted,
-                          }}
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => handleToggleLike(post.id)}
-                      style={{
-                        padding: "4px 10px",
-                        borderRadius: 999,
-                        border: `1px solid ${
-                          post.liked ? THEME.accent : THEME.border
-                        }`,
-                        background: post.liked ? THEME.accentSoft : THEME.surface,
-                        color: post.liked ? THEME.accent : THEME.ink,
-                        fontSize: 12,
-                        fontWeight: 600,
-                        cursor: "pointer",
-                      }}
-                    >
-                      ♥ {post.likes}
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-        )}
-      </main>
-    </div>
-  );
-}
