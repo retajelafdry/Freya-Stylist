@@ -37,3 +37,23 @@ export async function POST(request) {
 
   return NextResponse.json({ outfit: res.rows[0] }, { status: 201 });
 }
+
+export async function DELETE(request) {
+  const session = await getCurrentSession();
+  if (!session?.profileId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Outfit ID is required." }, { status: 400 });
+  }
+
+  await query(
+    "DELETE FROM outfits WHERE id = $1 AND profile_id = $2",
+    [id, session.profileId]
+  );
+
+  return NextResponse.json({ ok: true });
+}

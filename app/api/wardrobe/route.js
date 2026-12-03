@@ -67,3 +67,27 @@ export async function POST(request) {
 
   return NextResponse.json({ item: insertRes.rows[0] }, { status: 201 });
 }
+
+export async function DELETE(request) {
+  const session = await getCurrentSession();
+  if (!session?.profileId) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const { searchParams } = new URL(request.url);
+  const id = searchParams.get("id");
+  if (!id) {
+    return NextResponse.json({ error: "Item ID is required." }, { status: 400 });
+  }
+
+  await query(
+    `DELETE FROM items i
+     USING wardrobes w
+     WHERE i.wardrobe_id = w.id
+       AND i.id = $1
+       AND w.profile_id = $2`,
+    [id, session.profileId]
+  );
+
+  return NextResponse.json({ ok: true });
+}
